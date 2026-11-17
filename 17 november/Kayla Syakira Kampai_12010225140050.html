@@ -2,116 +2,163 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Kayla Syakira Kampai_12010225140050 — 10 Market Leader POS Indonesia</title>
+<title>Kayla Syakira Kampai_12010225140050 — Top 10 POS Software Indonesia</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;800&display=swap');
   @page { size: A4; margin: 0; }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Inter',Arial,sans-serif; background:#0d0b1a; color:#f4f2ff; }
-  .page { width:210mm; min-height:297mm; margin:0 auto; padding:10mm 9mm; position:relative; overflow:hidden;
-          background:radial-gradient(circle at 85% 8%, #2a1e5c 0%, #0d0b1a 55%); }
-  /* ===== MUSIC DECOR ===== */
-  .vinyl { position:absolute; border-radius:50%; background:
-           radial-gradient(circle, #ff2d78 0 9%, #111 10% 26%, #1e1b33 27% 28%, #111 29% 40%, #1e1b33 41% 42%, #111 43% 54%, #1e1b33 55% 56%, #111 57% 100%);
-           box-shadow:0 0 40px rgba(255,45,120,.35); }
-  .v1 { width:190px;height:190px; top:-60px; right:-55px; transform:rotate(20deg); }
-  .v2 { width:70px;height:70px; bottom:60px; left:-25px; opacity:.8; }
-  .note { position:absolute; color:#39e6c3; font-size:34px; opacity:.9; }
-  .n1 { top:64px; right:150px; transform:rotate(-12deg); }
-  .n2 { bottom:24px; right:40px; font-size:46px; color:#ffd23f; transform:rotate(10deg); }
-  .n3 { top:6px; left:38%; color:#ff2d78; font-size:24px; }
-  /* equalizer bars */
-  .eq { position:absolute; bottom:0; left:0; right:0; display:flex; align-items:flex-end; height:34px; gap:5px; opacity:.35; padding:0 4px; }
-  .eq i { flex:1; display:block; }
-  .eq i:nth-child(4n+1){height:40%;background:#ff2d78;} .eq i:nth-child(4n+2){height:90%;background:#39e6c3;}
-  .eq i:nth-child(4n+3){height:65%;background:#ffd23f;} .eq i:nth-child(4n){height:80%;background:#7c4dff;}
+  body { font-family:Georgia,'Times New Roman',serif; background:#efe8d8; color:#2b2118; }
+  .page { width:210mm; min-height:297mm; margin:0 auto; padding:9mm 8mm 7mm; position:relative; overflow:hidden;
+          background:linear-gradient(180deg,#f6f0e1 0%,#efe6d2 100%); }
+  .frame { position:absolute; inset:4mm; border:1.5px solid #8a6d3b; pointer-events:none; }
+  .frame::after { content:""; position:absolute; inset:1.2mm; border:.5px solid #b99a5f; }
+  .clef { position:absolute; font-size:44px; color:#7a1f2b; opacity:.55; }
+  .k1 { top:6mm; left:9mm; } .k2 { bottom:4mm; right:9mm; font-size:34px; }
+  .staff { position:absolute; left:8mm; right:8mm; height:22px; opacity:.5;
+    background:repeating-linear-gradient(180deg,#8a6d3b 0 .6px,transparent .6px 5px); }
+  .staff.top { top:11.5mm; } .staff.bot { bottom:9mm; }
+  .staff.top i, .staff.bot i { position:absolute; width:110%; height:.6px; background:#8a6d3b; }
 
-  header { border-bottom:3px solid #ff2d78; padding-bottom:8px; display:flex; align-items:flex-end; justify-content:space-between; }
-  h1 { font-family:'Bebas Neue',Impact,sans-serif; font-size:44px; letter-spacing:2px; line-height:.98; }
-  h1 span { color:#39e6c3; }
-  .sub { font-size:11px; letter-spacing:3px; color:#b9b3d9; margin-top:4px; text-transform:uppercase; }
-  .badge { background:#ff2d78; color:#fff; padding:7px 12px; font-size:11px; font-weight:800; letter-spacing:2px;
-           border-radius:999px; box-shadow:0 0 18px rgba(255,45,120,.6); text-align:center; line-height:1.5; }
+  header { text-align:center; padding:4mm 0 3mm; border-bottom:2px double #7a1f2b; margin-bottom:3mm; }
+  header .ov { font-size:10px; letter-spacing:4px; text-transform:uppercase; color:#7a1f2b; }
+  h1 { font-family:'Book Antiqua',Palatino,Georgia,serif; font-size:27px; color:#1f1710; margin:2px 0; }
+  h1 em { color:#7a1f2b; }
+  header .sub { font-size:10.5px; font-style:italic; color:#5c4a33; }
+  header .by { margin-top:2px; font-size:10px; letter-spacing:2px; color:#8a6d3b; text-transform:uppercase; }
 
-  .winner { margin:14px 0; display:flex; gap:10px; align-items:stretch; }
-  .winner .tag { background:#ffd23f; color:#111; writing-mode:vertical-rl; transform:rotate(180deg);
-                 padding:8px 5px; font-weight:800; font-size:12px; letter-spacing:2px; text-align:center; border-radius:6px; }
-  .winner .box { flex:1; border:2px solid #39e6c3; padding:10px 14px; border-radius:14px;
-                 background:linear-gradient(135deg,#1b1533,#241a4d); box-shadow:0 0 22px rgba(57,230,195,.25); }
-  .winner h2 { font-family:'Bebas Neue',Impact,sans-serif; font-size:26px; letter-spacing:1px; color:#ffd23f; }
-  .winner p { font-size:12.5px; line-height:1.45; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:2.6mm 3mm; }
+  .card { border:1px solid #b99a5f; border-radius:2mm; background:#fbf7ec; padding:2.2mm 2.6mm; position:relative; }
+  .card h2 { font-size:12.5px; color:#7a1f2b; border-bottom:.8px solid #d8c49a; padding-bottom:1mm; margin-bottom:1.2mm; }
+  .card h2 .rk { display:inline-block; background:#7a1f2b; color:#f6f0e1; border-radius:50%; width:14px;height:14px;
+                 text-align:center; line-height:14px; font-size:9px; margin-right:4px; vertical-align:1px; }
+  .card h2 small { float:right; font-weight:normal; font-size:9.5px; color:#8a6d3b; font-style:italic; }
+  .row { font-size:9.3px; line-height:1.38; margin-bottom:.8mm; }
+  .row b.lbl { color:#7a1f2b; font-variant:small-caps; letter-spacing:.5px; }
+  .plus { color:#2e6b34; } .minus { color:#a03a2e; }
+  .champ { background:#f3e6c9; border:2px solid #7a1f2b; }
+  .champ::before { content:"♪ PILIHAN TERBAIK ♪"; position:absolute; top:-4.6mm; left:8mm; background:#7a1f2b; color:#f6f0e1;
+                   font-size:7.5px; letter-spacing:2px; padding:1mm 2.5mm; border-radius:1mm; }
 
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .player { border:1.5px solid #3d3670; background:#161230; padding:7px 10px; border-radius:12px; position:relative; }
-  .player::before { content:"♫"; position:absolute; right:9px; top:6px; font-size:13px; opacity:.5; }
-  .player b { font-size:13.5px; }
-  .player small { display:block; font-size:10.5px; line-height:1.35; color:#c6c0e8; }
-  .player .num { float:left; font-size:19px; font-weight:800; margin-right:8px; }
-  .p-pink  { border-top:5px solid #ff2d78; } .p-pink  .num{color:#ff2d78;}
-  .p-teal  { border-top:5px solid #39e6c3; } .p-teal  .num{color:#39e6c3;}
-  .p-gold  { border-top:5px solid #ffd23f; } .p-gold  .num{color:#ffd23f;}
-  .p-purple{ border-top:5px solid #7c4dff; } .p-purple .num{color:#a88bff;}
+  .concl { margin-top:3mm; display:flex; gap:2.5mm; }
+  .concl div { flex:1; font-size:9.3px; line-height:1.4; background:#fbf7ec; border:1px solid #b99a5f; border-radius:2mm; padding:2mm 2.5mm; }
+  .concl b { color:#7a1f2b; font-variant:small-caps; display:block; letter-spacing:1px; border-bottom:.7px solid #d8c49a; margin-bottom:1mm; }
 
-  .why { margin:14px 0 26px; display:flex; gap:8px; }
-  .why .col { flex:1; padding:8px 10px; font-size:11px; line-height:1.4; border-radius:12px; background:#161230; border:1.5px solid #3d3670; }
-  .why h3 { font-size:12px; letter-spacing:1.5px; margin-bottom:4px; font-family:'Bebas Neue',Impact,sans-serif; letter-spacing:2px; }
-  .w1 h3{color:#ff2d78;} .w2 h3{color:#39e6c3;} .w3 h3{color:#ffd23f;}
-
-  .byline { text-align:center; font-family:'Bebas Neue',Impact,sans-serif; letter-spacing:4px; font-size:18px; color:#39e6c3; margin:6px 0 2px; }
-
-  footer { margin-top:8px; border-top:2px solid #3d3670; padding-top:6px; font-size:9px; line-height:1.4; color:#9a93c4; }
+  footer { margin-top:2.6mm; border-top:1.5px solid #7a1f2b; padding-top:1.6mm; font-size:7.6px; line-height:1.5; color:#4a3b28; }
+  footer b { color:#7a1f2b; font-variant:small-caps; letter-spacing:1px; }
+  footer .src { column-count:2; column-gap:5mm; }
 </style>
 </head>
 <body>
 <div class="page">
-  <div class="vinyl v1"></div><div class="vinyl v2"></div>
-  <div class="note n1">&#9835;</div><div class="note n2">&#9834;</div><div class="note n3">&#9839;</div>
+  <div class="frame"></div>
+  <div class="staff top"></div><div class="staff bot"></div>
+  <div class="clef k1">&#119070;</div><div class="clef k2">&#9835;</div>
 
   <header>
-    <div>
-      <h1>10 <span>MARKET LEADER</span><br>POS INDONESIA</h1>
-      <div class="sub">One-Page Summary &middot; 17 November 2026</div>
-    </div>
-    <div class="badge">ON THE RECORD<br>&#9835; 17 NOV 2026</div>
+    <div class="ov">&#9834; One Page Summary &middot; Riset Pasar &#9834;</div>
+    <h1>Top 10 <em>Market Leader</em> Software POS Indonesia</h1>
+    <div class="sub">Point of Sale &mdash; fitur, kelebihan/kekurangan, harga resmi, dan segmen pengguna &middot; 17 November 2026</div>
+    <div class="by">&#9834; Kayla Syakira Kampai &mdash; 12010225140050 &#9834;</div>
   </header>
 
-  <div class="winner">
-    <div class="tag">HIT #1</div>
-    <div class="box">
-      <h2>&#9836; MOKA POS (GoTo)</h2>
-      <p><b>Kenapa terbaik:</b> Pemimpin pangsa pasar cloud POS Indonesia (Ken Research), didukung ekosistem GoTo/GoPay, integrasi pembayaran digital terlengkap, offline-mode kuat, fitur F&amp;B &amp; retail paling matang, dan komunitas pengguna terbesar (450.000+ pengguna tiga pemain top, Moka terdepan). Studi akademik UGM menempatkan Moka sebagai tolok ukur adopsi POS UMKM.</p>
+  <div class="grid">
+    <div class="card champ">
+      <h2><span class="rk">1</span>Moka POS (GoTo) <small>mokapos.com</small></h2>
+      <div class="row"><b class="lbl">Fitur:</b> kasir cloud multi-outlet, inventori &amp; stok antar-gudang, loyalty, laporan real-time, integrasi GoPay/QRIS &amp; akuntansi Mekari.</div>
+      <div class="row"><b class="lbl">+/&minus;:</b> <span class="plus">+ ekosistem GoTo terluas, F&amp;B &amp; retail paling matang, rating 4,5★ (12,6 rb ulasan Play Store; Capterra &gt;4★)</span> <span class="minus">&minus; harga tertinggi di kelasnya, bergantung internet</span>.</div>
+      <div class="row"><b class="lbl">Harga:</b> Basic Rp299rb &middot; Pro Rp499rb &middot; Enterprise Rp799rb /outlet/bulan (situs resmi).</div>
+      <div class="row"><b class="lbl">Cocok untuk:</b> restoran, kedai kopi &amp; retail multi-outlet yang butuh skalabilitas.</div>
+    </div>
+    <div class="card">
+      <h2><span class="rk">2</span>Majoo <small>majoo.id</small></h2>
+      <div class="row"><b class="lbl">Fitur:</b> POS online, manajemen multi-brand/multi-outlet, akuntansi &amp; keuangan, CRM, pesanan online (Order+, Food Order).</div>
+      <div class="row"><b class="lbl">+/&minus;:</b> <span class="plus">+ dukungan investor kuat (Telkomsel/MDI), laporan omzet per brand detail</span> <span class="minus">&minus; sebagian pengguna mengeluhkan after-sales (ulasan praktisi kopi di Threads)</span>.</div>
+      <div class="row"><b class="lbl">Harga:</b> Starter Rp249rb &middot; Advance Rp499rb /outlet/bulan; add-on Rp49rb (FAQ resmi).</div>
+      <div class="row"><b class="lbl">Cocok untuk:</b> bisnis F&amp;B multi-brand &amp; multi-outlet.</div>
+    </div>
+    <div class="card">
+      <h2><span class="rk">3</span>Qasir <small>qasir.id</small></h2>
+      <div class="row"><b class="lbl">Fitur:</b> kasir Android, manajemen stok &amp; bahan baku, absensi &amp; hak akses pegawai, laporan harian via email, QRIS.</div>
+      <div class="row"><b class="lbl">+/&minus;:</b> <span class="plus">+ sangat murah, fitur dasar gratis, onboarding cepat, 450K+ unduhan</span> <span class="minus">&minus; fitur lanjutan/restoran terbatas</span>.</div>
+      <div class="row"><b class="lbl">Harga:</b> gratis (dasar); Pro Rp699rb/12 bln &middot; Pro Plus Rp1.199rb/12 bln (situs resmi).</div>
+      <div class="row"><b class="lbl">Cocok untuk:</b> warung, kedai &amp; UMKM mikro yang sensitif biaya.</div>
+    </div>
+    <div class="card">
+      <h2><span class="rk">4</span>ESB <small>esb.id</small></h2>
+      <div class="row"><b class="lbl">Fitur:</b> POS F&amp;B end-to-end: table management, split bill, kitchen display, self-service kiosk, integrasi ojek online, ERP.</div>
+      <div class="row"><b class="lbl">+/&minus;:</b> <span class="plus">+ ekosistem restoran/franchise terlengkap, banyak dipilih brand besar</span> <span class="minus">&minus; berorientasi F&amp;B saja; paket besar via penawaran</span>.</div>
+      <div class="row"><b class="lbl">Harga:</b> POSLite mulai Rp99rb/bln (promo Rp50rb/6 bln per situs resmi); POS Standard ±Rp500rb&ndash;1jt/bln (pricelist mitra).</div>
+      <div class="row"><b class="lbl">Cocok untuk:</b> restoran, kafe, franchise &amp; chain F&amp;B.</div>
+    </div>
+    <div class="card">
+      <h2><span class="rk">5</span>Kasir Pintar <small>kasirpintar.co.id</small></h2>
+      <div class="row"><b class="lbl">Fitur:</b> kasir digital, stok &amp; pembelian, plugin modular (akuntansi, payroll, e-commerce), laporan bisnis.</div>
+      <div class="row"><b class="lbl">+/&minus;:</b> <span class="plus">+ harga sangat ramah UMKM, bayar per fitur/plugin sesuai kebutuhan</span> <span class="minus">&minus; antarmuka sederhana, kurang cocok enterprise</span>.</div>
+      <div class="row"><b class="lbl">Harga:</b> Rp55.500/bln; bundling plugin Rp666rb/tahun (halaman harga resmi).</div>
+      <div class="row"><b class="lbl">Cocok untuk:</b> UMKM ritel &amp; toko kecil-multi outlet.</div>
+    </div>
+    <div class="card">
+      <h2><span class="rk">6</span>Pawoon <small>pawoon.com</small></h2>
+      <div class="row"><b class="lbl">Fitur:</b> POS cloud, inventori, manajemen pegawai, pemasaran/loyalty, pesanan online, pendanaan.</div>
+      <div class="row"><b class="lbl">+/&minus;:</b> <span class="plus">+ pionir POS tablet, antarmuka modern, paket gratis trial 1 bulan</span> <span class="minus">&minus; ekosistem integrasi lebih kecil dibanding Moka/majoo</span>.</div>
+      <div class="row"><b class="lbl">Harga:</b> Basic Rp149rb &middot; Pro Rp599rb /outlet/bulan (situs resmi).</div>
+      <div class="row"><b class="lbl">Cocok untuk:</b> kafe, F&amp;B &amp; retail kecil-menengah.</div>
+    </div>
+    <div class="card">
+      <h2><span class="rk">7</span>Olsera <small>olsera.com</small></h2>
+      <div class="row"><b class="lbl">Fitur:</b> POS multi-platform (Android/iOS/Windows), dashboard analitik multi-outlet, AntarinMakan &amp; GrabFood, hardware bundling.</div>
+      <div class="row"><b class="lbl">+/&minus;:</b> <span class="plus">+ lintas platform &amp; perangkat tak terbatas (Premium), trial 14 hari</span> <span class="minus">&minus; paket dasar dibatasi 3 perangkat</span>.</div>
+      <div class="row"><b class="lbl">Harga:</b> Premium Rp218rb/bln atau Rp1,688jt/tahun; Lite lebih murah (situs resmi).</div>
+      <div class="row"><b class="lbl">Cocok untuk:</b> retail &amp; kuliner yang butuh analitik mendalam.</div>
+    </div>
+    <div class="card">
+      <h2><span class="rk">8</span>iREAP POS <small>ireappos.com</small></h2>
+      <div class="row"><b class="lbl">Fitur:</b> kasir Android online+full offline, multi-cabang, pembelian &amp; stok, analisa toko; Lite gratis tanpa batas master data.</div>
+      <div class="row"><b class="lbl">+/&minus;:</b> <span class="plus">+ versi gratis paling murah hati, andal saat internet mati</span> <span class="minus">&minus; hanya Android; tampilan kurang modern</span>.</div>
+      <div class="row"><b class="lbl">Harga:</b> Lite gratis; Pro Rp99rb/bln atau Rp500rb/tahun per perangkat (situs resmi).</div>
+      <div class="row"><b class="lbl">Cocok untuk:</b> minimarket, grosir &amp; retail harga-terbaik.</div>
+    </div>
+    <div class="card">
+      <h2><span class="rk">9</span>Jubelio POS <small>jubelio.com</small></h2>
+      <div class="row"><b class="lbl">Fitur:</b> POS terintegrasi omnichannel: sinkron stok marketplace &amp; toko fisik, BOPIS/BORIS, endless aisle, fulfillment, buku harga per outlet.</div>
+      <div class="row"><b class="lbl">+/&minus;:</b> <span class="plus">+ satu-satunya dengan sinkronisasi marketplace penuh</span> <span class="minus">&minus; harga tidak dipublikasikan (paket tergantung langganan Jubelio)</span>.</div>
+      <div class="row"><b class="lbl">Harga:</b> via penawaran/konsultasi (situs resmi).</div>
+      <div class="row"><b class="lbl">Cocok untuk:</b> seller marketplace yang membuka toko fisik.</div>
+    </div>
+    <div class="card">
+      <h2><span class="rk">10</span>Odoo POS <small>odoo.com</small></h2>
+      <div class="row"><b class="lbl">Fitur:</b> POS dalam suite ERP modular: kasir, inventori, akuntansi, pembelian, HR &mdash; satu database untuk seluruh bisnis.</div>
+      <div class="row"><b class="lbl">+/&minus;:</b> <span class="plus">+ integrasi ERP terlengkap, open source, ada paket gratis 1 aplikasi</span> <span class="minus">&minus; implementasi butuh tenaga ahli; mahal untuk tim besar (Capterra: mulai US$31/user/bln)</span>.</div>
+      <div class="row"><b class="lbl">Harga:</b> Standard US$24,90&ndash;31,10 /user/bln (promo&ndash;reguler, odoo.com).</div>
+      <div class="row"><b class="lbl">Cocok untuk:</b> bisnis menengah-besar yang ingin POS+ERP terpadu.</div>
     </div>
   </div>
 
-  <div class="grid">
-    <div class="player p-pink"><span class="num">2</span><b>Majoo</b><small>Backed by Medco/WDVB; kuat di F&amp;B &amp; multi-outlet; harga kompetitif; fitur manajemen bisnis lengkap.</small></div>
-    <div class="player p-teal"><span class="num">3</span><b>Qasir</b><small>Fokus UMKM mikro; harga sangat terjangkau; onboarding cepat; jangkauan kota kecil luas.</small></div>
-    <div class="player p-gold"><span class="num">4</span><b>ESB</b><small>Solusi end-to-end restoran/franchise: POS, kios, kitchen display, inventori terintegrasi.</small></div>
-    <div class="player p-purple"><span class="num">5</span><b>Kasir Pintar</b><small>Gratis &amp; freemium populer untuk UMKM ritel kecil; sederhana dan mudah dipakai.</small></div>
-    <div class="player p-teal"><span class="num">6</span><b>Pawoon</b><small>Pionir POS tablet Indonesia; desain modern; integrasi pembayaran &amp; akuntansi.</small></div>
-    <div class="player p-pink"><span class="num">7</span><b>Olsera</b><small>Praktis untuk retail &amp; kuliner; dashboard multi-outlet; harga menengah.</small></div>
-    <div class="player p-gold"><span class="num">8</span><b>iREAP POS</b><small>Kuat di ritel &amp; grosir; inventori advanced; sinkronisasi multi-toko stabil.</small></div>
-    <div class="player p-purple"><span class="num">9</span><b>Jubelio POS</b><small>Terintegrasi omnichannel &amp; marketplace (tokko); cocok penjual online-plus-offline.</small></div>
-    <div class="player p-pink"><span class="num">10</span><b>Odoo POS</b><small>Suite ERP terbuka; pilihan bisnis menengah-besar yang butuh POS+ERP satu sistem.</small></div>
-    <div class="player p-teal" style="background:#2a2050;"><b>&#9835; SIAPA UNTUK SIAPA?</b><small>Mikro → Qasir/Kasir Pintar · F&amp;B → Moka/Majoo/ESB · Ritel → iREAP/Olsera · Multichannel → Jubelio · ERP → Odoo.</small></div>
+  <div class="concl">
+    <div><b>&#119075; Pasar</b>Cloud POS Indonesia ±US$187 jt (2025) &rarr; US$596 jt (2032), CAGR 18% (Ken Research) &mdash; penetrasi UMKM masih rendah.</div>
+    <div><b>&#119075; Verdict</b><b>Moka</b> juara umum (skala + ekosistem); <b>Qasir/iREAP</b> untuk mikro; <b>ESB/majoo</b> untuk F&amp;B; <b>Jubelio</b> untuk omnichannel; <b>Odoo</b> untuk ERP terpadu.</div>
+    <div><b>&#119075; Metode</b>Perbandingan 10 pemimpin pasar berdasarkan harga resmi vendor, rating G2/Capterra, dan artikel review independen (Nov 2026).</div>
   </div>
-
-  <div class="why">
-    <div class="col w1"><h3>PASAR</h3>Cloud POS Indonesia ±USD 187 juta (2025), CAGR 18% → USD 596 juta (2032). Adopsi UMKM masih rendah = ruang tumbuh besar.</div>
-    <div class="col w2"><h3>KRITERIA</h3>Harga, fitur (inventori, loyalty, multi-outlet), ekosistem pembayaran, offline mode, dukungan lokal, skalabilitas.</div>
-    <div class="col w3"><h3>KESIMPULAN</h3>Moka unggul keseluruhan; pilihan akhir bergantung skala &amp; industri: tidak ada "satu ukuran untuk semua".</div>
-  </div>
-
-  <div class="byline">♪ KAYLA SYAKIRA KAMPAI — 12010225140050 ♪</div>
 
   <footer>
-    <b>Sumber (10+):</b> Ken Research — Indonesia Cloud POS Market · Locality Partners — Indonesia POS &amp; SME Software Competitor Analysis · HitPay — 7 Aplikasi POS Gratis Terbaik Indonesia 2025 · Jubelio — Software POS Gratis Terbaik · kasir.mu POS Comparison · 6sense — Odoo POS Market Share · Nashtify — Rekomendasi POS Terbaik · ETD UGM — Adopsi POS UMKM · jurnal.ipdig.id — Analisis Aplikasi Kasir · Mokapos.com &amp; Majoo.id (data resmi).
+    <b>&#119075; Daftar Sumber (judul + URL)</b>
+    <div class="src">
+      1. Moka POS &mdash; Harga &middot; mokapos.com/harga<br>
+      2. Moka &mdash; Software Reviews, Capterra &middot; capterra.com/p/199872/Moka/<br>
+      3. Moka POS &mdash; Google Play (4,5★, 12,6 rb ulasan) &middot; play.google.com/store/apps/details?id=com.mokapos.android<br>
+      4. majoo &mdash; FAQ Harga &middot; majoo.id/faq &amp; majoo.id/harga<br>
+      5. Qasir &mdash; Pricing &middot; qasir.id/en/pricing<br>
+      6. ESB POSLite &mdash; Produk &amp; Harga &middot; esb.id/product/esbposlite/<br>
+      7. Kasir Pintar &mdash; Harga &middot; kasirpintar.co.id/harga<br>
+      8. Pawoon &mdash; Pricing &middot; pawoon.com/en/pricing/<br>
+      9. Olsera &mdash; Harga &middot; olsera.com/id/pricing<br>
+      10. iREAP POS &mdash; Harga &middot; ireappos.com<br>
+      11. Jubelio POS &mdash; Aplikasi POS Retail &middot; jubelio.com/aplikasi-pos/<br>
+      12. Odoo Pricing &middot; odoo.com/pricing &amp; Capterra: capterra.com/p/135618/Odoo/pricing/<br>
+      13. Moka Alternatives &mdash; G2 &middot; g2.com/products/moka/competitors/alternatives<br>
+      14. Ken Research &mdash; Indonesia Cloud POS Market &middot; kenresearch.com/indonesia-cloud-point-of-sale-market<br>
+      15. Perbandingan Aplikasi Kasir (review independen) &middot; pashaaldoblog.com/2018/08/review-perbandingan-pawoon-vs-mokapos.html
+    </div>
   </footer>
-
-  <div class="eq">
-    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-  </div>
 </div>
 </body>
 </html>
