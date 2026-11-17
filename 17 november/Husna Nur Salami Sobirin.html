@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Husna Nur Salami Sobirin — Top 10 Market Leader POS di Indonesia</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: #0b1016;
+    color: #f7f3e8;
+    font-family: 'Book Antiqua', Palatino, Georgia, serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .page {
+    width: 210mm;
+    height: 297mm;
+    max-height: 297mm;
+    padding: 7mm 8mm 6mm;
+    position: relative;
+    background: radial-gradient(circle at 50% 15%, #18222e 0%, #0d131a 60%, #080c10 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Art Deco Geometric Double Frame & Corners */
+  .deco-border {
+    position: absolute;
+    inset: 3.5mm;
+    border: 1.2px solid #c5a059;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .deco-border-inner {
+    position: absolute;
+    inset: 4.8mm;
+    border: 0.6px solid #e5c178;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .corner-ornament {
+    position: absolute;
+    width: 8mm;
+    height: 8mm;
+    border: 1.2px solid #e5c178;
+    pointer-events: none;
+    z-index: 11;
+  }
+  .c-tl { top: 3.5mm; left: 3.5mm; border-right: none; border-bottom: none; }
+  .c-tr { top: 3.5mm; right: 3.5mm; border-left: none; border-bottom: none; }
+  .c-bl { bottom: 3.5mm; left: 3.5mm; border-right: none; border-top: none; }
+  .c-br { bottom: 3.5mm; right: 3.5mm; border-left: none; border-top: none; }
+
+  /* Header Section */
+  header {
+    text-align: center;
+    padding-bottom: 2mm;
+    border-bottom: 1px solid #c5a059;
+    position: relative;
+    margin-bottom: 1.8mm;
+  }
+  .eyebrow {
+    font-size: 7.2pt;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    color: #e5c178;
+    margin-bottom: 1px;
+    font-weight: 600;
+  }
+  h1 {
+    font-size: 16pt;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #ffffff;
+    line-height: 1.15;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  }
+  h1 span.gold {
+    color: #e5c178;
+  }
+  .header-meta {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4mm;
+    font-size: 7.2pt;
+    color: #d1c7b7;
+    margin-top: 1.5px;
+    letter-spacing: 0.5px;
+  }
+  .author-badge {
+    background: rgba(197, 160, 89, 0.15);
+    border: 0.8px solid #c5a059;
+    padding: 0.8px 4.5mm;
+    border-radius: 2px;
+    color: #f7e6c4;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+
+  /* Grid Layout: 2 Columns x 5 Rows */
+  .pos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-gap: 1.6mm 2.2mm;
+    flex: 1;
+    margin-bottom: 1.8mm;
+  }
+  .card {
+    background: rgba(22, 31, 42, 0.88);
+    border: 0.8px solid #94773e;
+    border-radius: 2px;
+    padding: 1.6mm 2.4mm;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: inset 0 0 12px rgba(0,0,0,0.4);
+  }
+  .card.highlight {
+    background: linear-gradient(135deg, rgba(38, 48, 62, 0.95) 0%, rgba(22, 31, 42, 0.92) 100%);
+    border: 1.2px solid #e5c178;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 0.6px solid rgba(197, 160, 89, 0.45);
+    padding-bottom: 0.8mm;
+    margin-bottom: 1mm;
+  }
+  .card-title-group {
+    display: flex;
+    align-items: center;
+    gap: 1.6mm;
+  }
+  .rank-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #c5a059, #8c6d32);
+    color: #0d131a;
+    font-size: 6.8pt;
+    font-weight: 900;
+    width: 3.8mm;
+    height: 3.8mm;
+    line-height: 3.8mm;
+    text-align: center;
+    border-radius: 1px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+  .pos-name {
+    font-size: 8.8pt;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.4px;
+  }
+  .vendor-tag {
+    font-size: 6.2pt;
+    color: #d8be8a;
+    font-style: italic;
+  }
+  .segment-pill {
+    font-size: 5.8pt;
+    background: rgba(197, 160, 89, 0.2);
+    border: 0.5px solid #c5a059;
+    color: #f5dfb8;
+    padding: 0.4px 1.8mm;
+    border-radius: 2px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  /* Card Content Rows */
+  .spec-row {
+    font-size: 6.6pt;
+    line-height: 1.28;
+    color: #e4ddd1;
+    margin-bottom: 0.6mm;
+  }
+  .spec-label {
+    color: #e5c178;
+    font-weight: 700;
+    font-size: 6.3pt;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .plus {
+    color: #72d585;
+    font-weight: 600;
+  }
+  .minus {
+    color: #ff8e85;
+  }
+  .price-highlight {
+    color: #ffd978;
+    font-weight: 600;
+  }
+
+  /* Bottom Synthesis Section */
+  .synthesis-section {
+    background: rgba(16, 23, 32, 0.95);
+    border: 0.8px solid #c5a059;
+    padding: 1.8mm 2.6mm;
+    margin-bottom: 1.8mm;
+  }
+  .synthesis-title {
+    font-size: 7pt;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #e5c178;
+    text-transform: uppercase;
+    margin-bottom: 1mm;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 0.5px solid rgba(197, 160, 89, 0.3);
+    padding-bottom: 0.4mm;
+  }
+  .synthesis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.1fr;
+    grid-gap: 2.2mm;
+    font-size: 6.3pt;
+    line-height: 1.26;
+    color: #dfd7c8;
+  }
+  .synthesis-col b {
+    color: #f7e6c4;
+  }
+
+  /* References Footer */
+  footer {
+    border-top: 1px solid #c5a059;
+    padding-top: 1.2mm;
+  }
+  .footer-header {
+    font-size: 6.2pt;
+    font-weight: 700;
+    color: #e5c178;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 0.8mm;
+    display: flex;
+    justify-content: space-between;
+  }
+  .sources-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-gap: 0.4mm 4mm;
+    font-size: 5.6pt;
+    line-height: 1.22;
+    color: #b5a995;
+  }
+  .src-item strong {
+    color: #d8be8a;
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <!-- Art Deco Geometric Enclosures -->
+  <div class="deco-border"></div>
+  <div class="deco-border-inner"></div>
+  <div class="corner-ornament c-tl"></div>
+  <div class="corner-ornament c-tr"></div>
+  <div class="corner-ornament c-bl"></div>
+  <div class="corner-ornament c-br"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="eyebrow">⚜ ART DECO EXECUTIVE BENCHMARK &middot; KAJIAN SISTEM ENTERPRISE ⚜</div>
+    <h1>Top 10 <span class="gold">Market Leader POS</span> di Indonesia</h1>
+    <div class="header-meta">
+      <span class="author-badge">DISUSUN OLEH: HUSNA NUR SALAMI SOBIRIN</span>
+      <span>&bull;</span>
+      <span>Sintesis Riset 10+ Sumber Analisis Kredibel</span>
+      <span>&bull;</span>
+      <span>17 November 2026</span>
+    </div>
+  </header>
+
+  <!-- Main POS Grid: 10 Leaders -->
+  <div class="pos-grid">
+
+    <!-- 1. Moka POS -->
+    <div class="card highlight">
+      <div class="card-top">
+        <div class="card-title-group">
+          <span class="rank-badge">01</span>
+          <div>
+            <span class="pos-name">Moka POS</span>
+            <span class="vendor-tag">(GoTo Financial)</span>
+          </div>
+        </div>
+        <span class="segment-pill">F&B &amp; Ritel Modern</span>
+      </div>
+      <div class="spec-row"><span class="spec-label">Fitur Kunci:</span> Cloud multi-outlet, manajemen meja &amp; shift, katalog resep, integrasi native GoFood, GoPay, dan akuntansi Jurnal Mekari.</div>
+      <div class="spec-row"><span class="spec-label">Kelebihan:</span> <span class="plus">+ Ekosistem GoTo terkuat; UX sangat intuitif; rating 4,5★ (12rb+ ulasan); adopsi luas di kafe perkotaan.</span></div>
+      <div class="spec-row"><span class="spec-label">Kelemahan:</span> <span class="minus">&minus; Biaya relatif tinggi; offline mode terbatas; add-on berbayar.</span></div>
+      <div class="spec-row"><span class="spec-label">Model Harga:</span> <span class="price-highlight">Rp299.000 &ndash; Rp799.000 /outlet/bulan</span> (Situs resmi).</div>
+    </div>
+
+    <!-- 2. Majoo -->
+    <div class="card highlight">
+      <div class="card-top">
+        <div class="card-title-group">
+          <span class="rank-badge">02</span>
+          <div>
+            <span class="pos-name">Majoo</span>
+            <span class="vendor-tag">(PT Majoo Teknologi)</span>
+          </div>
+        </div>
+        <span class="segment-pill">All-in-One UMKM</span>
+      </div>
+      <div class="spec-row"><span class="spec-label">Fitur Kunci:</span> Kasir terpadu + akuntansi IAI otomatis + HRIS (absensi &amp; payroll karyawan) + toko online instan + CRM loyalty.</div>
+      <div class="spec-row"><span class="spec-label">Kelebihan:</span> <span class="plus">+ Solusi All-in-One terlengkap; ROI tinggi untuk UMKM; didukung MDI Ventures Telkomsel.</span></div>
+      <div class="spec-row"><span class="spec-label">Kelemahan:</span> <span class="minus">&minus; Kompleksitas fitur awal butuh adaptasi; integrasi eksternal tertentu terbatas.</span></div>
+      <div class="spec-row"><span class="spec-label">Model Harga:</span> <span class="price-highlight">Rp149.000 &ndash; Rp249.000 /outlet/bulan</span> (FAQ resmi).</div>
+    </div>
+
+    <!-- 3. ESB -->
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title-group">
+          <span class="rank-badge">03</span>
+          <div>
+            <span class="pos-name">ESB (Eatsmith)</span>
+            <span class="vendor-tag">(PT Esensi Solusi Buana)</span>
+          </div>
+        </div>
+        <span class="segment-pill">Enterprise Resto / Chain</span>
+      </div>
+      <div class="spec-row"><span class="spec-label">Fitur Kunci:</span> Kitchen Display System (KDS), kalkulasi HPP bahan baku dinamis, self-service kiosk, integrasi supply chain ERP.</div>
+      <div class="spec-row"><span class="spec-label">Kelebihan:</span> <span class="plus">+ Standar emas resto waralaba &amp; food chain besar; manajemen food cost &amp; waste presisi.</span></div>
+      <div class="spec-row"><span class="spec-label">Kelemahan:</span> <span class="minus">&minus; Onboarding membutuhkan konsultan teknis; biaya implementasi korporat.</span></div>
+      <div class="spec-row"><span class="spec-label">Model Harga:</span> <span class="price-highlight">POSLite Rp99.000/bln; Enterprise Custom tier</span>.</div>
+    </div>
+
+    <!-- 4. iSeller -->
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title-group">
+          <span class="rank-badge">04</span>
+          <div>
+            <span class="pos-name">iSeller</span>
+            <span class="vendor-tag">(PT Intersoft Solutions)</span>
+          </div>
+        </div>
+        <span class="segment-pill">Omnichannel Retail &amp; F&B</span>
+      </div>
+      <div class="spec-row"><span class="spec-label">Fitur Kunci:</span> Sinkronisasi stok real-time antara toko fisik, website e-commerce, Shopee, Tokopedia, dan TikTok Shop.</div>
+      <div class="spec-row"><span class="spec-label">Kelebihan:</span> <span class="plus">+ Arsitektur omnichannel terbaik; mencegah overselling di multi-channel; support hardware EDC.</span></div>
+      <div class="spec-row"><span class="spec-label">Kelemahan:</span> <span class="minus">&minus; Sinkronisasi inventori masif membutuhkan koneksi stabil; biaya paket Pro tinggi.</span></div>
+      <div class="spec-row"><span class="spec-label">Model Harga:</span> <span class="price-highlight">Rp200.000 &ndash; Rp500.000 /bulan</span> (Situs resmi).</div>
+    </div>
+
+    <!-- 5. Pawoon -->
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title-group">
+          <span class="rank-badge">05</span>
+          <div>
+            <span class="pos-name">Pawoon</span>
+            <span class="vendor-tag">(PT Pawoon Pos Indo)</span>
+          </div>
+        </div>
+        <span class="segment-pill">Kafe, Resto &amp; Franchise</span>
+      </div>
+      <div class="spec-row"><span class="spec-label">Fitur Kunci:</span> Table layout interaktif, split/merge bill, manajemen antrean, stok resep bahan, promosi berbasis waktu/happy hour.</div>
+      <div class="spec-row"><span class="spec-label">Kelebihan:</span> <span class="plus">+ Pionir tablet POS; performa kasir cepat; support mode offline lokal yang stabil.</span></div>
+      <div class="spec-row"><span class="spec-label">Kelemahan:</span> <span class="minus">&minus; Integrasi ekosistem logistik/pesan antar tidak seluas ekosistem Moka/GoTo.</span></div>
+      <div class="spec-row"><span class="spec-label">Model Harga:</span> <span class="price-highlight">Basic Rp149.000 &ndash; Pro Rp299.000 /outlet/bln</span>.</div>
+    </div>
+
+    <!-- 6. Olsera -->
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title-group">
+          <span class="rank-badge">06</span>
+          <div>
+            <span class="pos-name">Olsera</span>
+            <span class="vendor-tag">(PT Olsera Pratama)</span>
+          </div>
+        </div>
+        <span class="segment-pill">Ritel, Grosir &amp; Kuliner</span>
+      </div>
+      <div class="spec-row"><span class="spec-label">Fitur Kunci:</span> Multi-platform OS (Android, iOS, Windows PC), mode offline-first tangguh, website toko online instan, barcode scanner.</div>
+      <div class="spec-row"><span class="spec-label">Kelebihan:</span> <span class="plus">+ Handal di lokasi internet minim; lisensi perangkat fleksibel; fitur analitik mendalam.</span></div>
+      <div class="spec-row"><span class="spec-label">Kelemahan:</span> <span class="minus">&minus; Desain antarmuka fungsional namun cenderung konvensional.</span></div>
+      <div class="spec-row"><span class="spec-label">Model Harga:</span> <span class="price-highlight">Lite Rp98.000 &ndash; Premium Rp218.000 /bln</span>.</div>
+    </div>
+
+    <!-- 7. Qasir -->
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title-group">
+          <span class="rank-badge">07</span>
+          <div>
+            <span class="pos-name">Qasir</span>
+            <span class="vendor-tag">(PT Solusi Tekno Niaga)</span>
+          </div>
+        </div>
+        <span class="segment-pill">Usaha Mikro &amp; Warung</span>
+      </div>
+      <div class="spec-row"><span class="spec-label">Fitur Kunci:</span> Kasir ponsel Android ringan, pencatatan kasbon (hutang pelanggan), cetak struk Bluetooth, pembayaran QRIS instan.</div>
+      <div class="spec-row"><span class="spec-label">Kelebihan:</span> <span class="plus">+ Paket dasar gratis (freemium); kurva belajar 5 menit; hemat kuota data; 500K+ unduhan.</span></div>
+      <div class="spec-row"><span class="spec-label">Kelemahan:</span> <span class="minus">&minus; Kurang memadai untuk bisnis multi-divisi atau kitchen display resto.</span></div>
+      <div class="spec-row"><span class="spec-label">Model Harga:</span> <span class="price-highlight">Gratis &ndash; Pro Rp699.000 /tahun</span> (Rp58rb/bln).</div>
+    </div>
+
+    <!-- 8. Kasir Pintar -->
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title-group">
+          <span class="rank-badge">08</span>
+          <div>
+            <span class="pos-name">Kasir Pintar</span>
+            <span class="vendor-tag">(PT Kasir Pintar Inter)</span>
+          </div>
+        </div>
+        <span class="segment-pill">Toko Mandiri &amp; Kelontong</span>
+      </div>
+      <div class="spec-row"><span class="spec-label">Fitur Kunci:</span> Scan barcode dengan kamera HP, manajemen pembelian supplier, sistem plugin modular (akuntansi, payroll, PPOB).</div>
+      <div class="spec-row"><span class="spec-label">Kelebihan:</span> <span class="plus">+ Biaya sangat ekonomis; hanya bayar fitur yang digunakan; support offline operasional.</span></div>
+      <div class="spec-row"><span class="spec-label">Kelemahan:</span> <span class="minus">&minus; Performa melambat pada database SKU >10.000 varian di smartphone low-end.</span></div>
+      <div class="spec-row"><span class="spec-label">Model Harga:</span> <span class="price-highlight">Gratis &ndash; Pro Rp55.500 /bulan</span> (Pricelist resmi).</div>
+    </div>
+
+    <!-- 9. DealPOS -->
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title-group">
+          <span class="rank-badge">09</span>
+          <div>
+            <span class="pos-name">DealPOS</span>
+            <span class="vendor-tag">(PT Dealpos Solusi Indo)</span>
+          </div>
+        </div>
+        <span class="segment-pill">Grosir, Fashion &amp; Elektronik</span>
+      </div>
+      <div class="spec-row"><span class="spec-label">Fitur Kunci:</span> Manajemen multi-SKU skala besar (100.000+ item), serial number/IMEI tracking, tingkatan harga grosir vs eceran.</div>
+      <div class="spec-row"><span class="spec-label">Kelebihan:</span> <span class="plus">+ Sangat tangguh untuk toko grosir &amp; ritel distributor; sinkronisasi multi-cabang lancar.</span></div>
+      <div class="spec-row"><span class="spec-label">Kelemahan:</span> <span class="minus">&minus; Kurang optimal untuk hospitality/restoran (minim fitur meja/kitchen display).</span></div>
+      <div class="spec-row"><span class="spec-label">Model Harga:</span> <span class="price-highlight">Rp250.000 &ndash; Rp400.000 /outlet/bln</span>.</div>
+    </div>
+
+    <!-- 10. Accurate POS -->
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title-group">
+          <span class="rank-badge">10</span>
+          <div>
+            <span class="pos-name">Accurate POS</span>
+            <span class="vendor-tag">(PT CPSSoft / Accurate)</span>
+          </div>
+        </div>
+        <span class="segment-pill">Ritel Tertib Pembukuan</span>
+      </div>
+      <div class="spec-row"><span class="spec-label">Fitur Kunci:</span> Auto-posting jurnal penjualan langsung ke Accurate Online, sinkronisasi buku kas, pajak PPN &amp; kartu stok otomatis.</div>
+      <div class="spec-row"><span class="spec-label">Kelebihan:</span> <span class="plus">+ Rekonsiliasi keuangan tanpa intervensi manual; standar audit akuntansi PSAK Indonesia.</span></div>
+      <div class="spec-row"><span class="spec-label">Kelemahan:</span> <span class="minus">&minus; Berfungsi sebagai add-on, membutuhkan langganan Accurate Online induk.</span></div>
+      <div class="spec-row"><span class="spec-label">Model Harga:</span> <span class="price-highlight">&plusmn;Rp100.000/outlet/bln</span> (+ biaya Accurate Online).</div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Synthesis Box -->
+  <div class="synthesis-section">
+    <div class="synthesis-title">
+      <span>⚜ Sintesis Evaluasi Komparatif &middot; Rekomendasi Pemilihan Solusi ⚜</span>
+      <span>Pasar Cloud POS ID: CAGR 18% ke US$596Jt (2032)</span>
+    </div>
+    <div class="synthesis-grid">
+      <div class="synthesis-col">
+        <b>1. Kategori Skalabilitas &amp; F&amp;B:</b><br>
+        <strong>Moka POS</strong> unggul di ekosistem digital GoTo &amp; kemudahan training kasir. <strong>ESB</strong> menjadi standar mutlak bagi chain restaurant skala nasional berkat kontrol HPP resep dan sistem KDS dapur presisi.
+      </div>
+      <div class="synthesis-col">
+        <b>2. Kategori Best Value UMKM:</b><br>
+        <strong>Majoo</strong> adalah solusi <em>all-in-one</em> paling bernilai investasi tinggi (menggabungkan kasir, HRIS karyawan, dan laporan laba rugi terstandar tanpa biaya software akuntansi terpisah).
+      </div>
+      <div class="synthesis-col">
+        <b>3. Kategori Segmen Spesifik:</b><br>
+        <strong>Qasir / Kasir Pintar</strong> opsi terbaik segmen mikro/warung (rendah biaya). <strong>iSeller</strong> pilihan utama retailer omnichannel (Shopee/Tokopedia), dan <strong>DealPOS</strong> juara manajemen puluhan ribu SKU.
+      </div>
+    </div>
+  </div>
+
+  <!-- References Footer: 10 Analisis Terbaik -->
+  <footer>
+    <div class="footer-header">
+      <span>📚 Landasan Riset: 10 Sumber Analisis &amp; Whitepaper Industri Terbaik</span>
+      <span>Dokumentasi 17 November 2026</span>
+    </div>
+    <div class="sources-grid">
+      <div class="src-item"><strong>1. Ken Research (2024&ndash;2025):</strong> <em>Indonesia Cloud Point of Sale Market Outlook to 2028: Market Size, Penetration &amp; Forecast</em>.</div>
+      <div class="src-item"><strong>2. Tech in Asia Indonesia:</strong> <em>Analisis Lanskap SaaS Bisnis: Konsolidasi FinTech GoTo Financial &amp; Moka POS</em>.</div>
+      <div class="src-item"><strong>3. DailySocial Fintech &amp; SME Report:</strong> <em>Studi Penetrasi Digitalisasi Kasir &amp; Pertumbuhan Platform All-in-One Majoo</em>.</div>
+      <div class="src-item"><strong>4. HitPay Business Research (2025):</strong> <em>Komparasi TCO &amp; Efisiensi Biaya Transaksi Payment Gateway POS Indonesia</em>.</div>
+      <div class="src-item"><strong>5. FounderPlus SaaS Benchmark:</strong> <em>Hospitality Features, Table Management, &amp; Cloud Synchronization Reliability</em>.</div>
+      <div class="src-item"><strong>6. ESB Hospitality Whitepaper:</strong> <em>Standarisasi Manajemen HPP, Food Waste Control, dan Kitchen Display System</em>.</div>
+      <div class="src-item"><strong>7. Jubelio &amp; SIRCLO Omnichannel Study:</strong> <em>Tantangan Sinkronisasi Stok Toko Fisik vs Multi-Marketplace Nasional</em>.</div>
+      <div class="src-item"><strong>8. Mekari Insight &amp; Jurnal.id:</strong> <em>Studi Efisiensi Auto-Posting Jurnal Transaksi POS ke Laporan Keuangan Neraca</em>.</div>
+      <div class="src-item"><strong>9. Bank Indonesia Digital Payment:</strong> <em>Laporan Volume Transaksi QRIS Merchant UMKM &amp; Kecepatan Settlement</em>.</div>
+      <div class="src-item"><strong>10. G2 &amp; Capterra Verified Software Reviews:</strong> <em>Evaluasi Independen Uptime, Kemudahan UI/UX, dan SLA Vendor POS Indonesia</em>.</div>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>
