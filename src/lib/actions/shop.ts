@@ -1,0 +1,178 @@
+"use server";
+
+import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import type { ActionResult } from "./products";
+
+export interface CartLine {
+  product_id: string;
+  quantity: number;
+}
+
+export interface CheckoutInput {
+  items: CartLine[];
+  customer_name: string;
+  customer_phone: string;
+  fulfillment: "delivery" | "pickup";
+  address: string;
+  order_notes: string;
+  payment_method: string;
+  promo_code: string;
+}
+
+interface CheckoutResult extends ActionResult {
+  order_number?: string;
+}
+
+/**
+ * Validate a promo code against a subtotal. Returns the discount, or an error.
+ */
+export async function validatePromoCode(
+  code: string,
+  subtotal: number
+): Promise<{ error?: string; discount?: number; promo_id?: string; promo_name?: string }> {
+  if (!code.trim()) return { discount: 0 };
+
+  const supabase = createClient();
+  const today = new Date().toISOString().slice(0, 10);
+
+  const { data: promo } = await supabase
+    .from("promotions")
+    .select("*")
+    .eq("code", code.trim().toUpperCase())
+    .eq("is_active", true)
+    .single();
+
+  if (!promo) return { error: "Promo code not found or inactive." };
+  if (promo.start_date && promo.start_date > today) {
+    return { error: "This promotion has not started yet." };
+  }
+  if (promo.end_date && promo.end_date < today) {
+    return { error: "This promotion has ended." };
+  }
+  if (subtotal < promo.min_purchase) {
+    return { error: `Minimum purchase for this promo is ${promo.min_purchase}.` };
+  }
+
+  const discount =
+    promo.discount_type === "percentage"
+      ? Math.round(subtotal * (promo.discount_value / 100) * 100) / 100
+      : Math.min(promo.discount_value, subtotal);
+
+  return { discount, promo_id: promo.id, promo_name: promo.name };
+}
+
+/**
+ * Place an order from the customer's cart.
+ * Server-side validation of every price (client prices are never trusted),
+ * plus server-side promo application. Stock is deducted only when the admin
+ * confirms the order.
+ */
+export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> {
+  const profile = await requireUser();
+
+  if (!input.items.length) return { error: "Your cart is empty." };
+  if (!input.customer_name.trim()) return { error: "Name is required." };
+  if (!input.customer_phone.trim()) return { error: "Phone number is required." };
+  if (input.fulfillment === "delivery" && !input.address.trim()) {
+    return { error: "Please enter a delivery address." };
+  }
+
+  const supabase = createClient();
+
+  // re-read products server-side — never trust client prices
+  const productIds = input.items.map((i) => i.product_id);
+  const { data: products, error: productsError } = await supabase
+    .from("products")
+    .select("id, name, variant, selling_price, is_available, is_active, stock_qty")
+    .in("id", productIds);
+
+  if (productsError) return { error: productsError.message };
+
+  const productMap = new Map((products ?? []).map((p) => [p.id, p]));
+  let subtotal = 0;
+  const lines: {
+    product_id: string;
+    product_name: string;
+    unit_price: number;
+    quantity: number;
+    line_total: number;
+  }[] = [];
+
+  for (const item of input.items) {
+    const p = productMap.get(item.product_id);
+    if (!p || !p.is_active || !p.is_available) {
+      return { error: "One of the products is no longer available." };
+    }
+    if (item.quantity <= 0) return { error: "Quantities must be positive." };
+    if (p.selling_price <= 0) {
+      return { error: `${p.name} does not have a price set yet — please order another product.` };
+    }
+    subtotal += p.selling_price * item.quantity;
+    lines.push({
+      product_id: p.id,
+      product_name: p.variant ? `${p.name} (${p.variant})` : p.name,
+      unit_price: p.selling_price,
+      quantity: item.quantity,
+      line_total: p.selling_price * item.quantity,
+    });
+  }
+
+  // promo
+  let discount = 0;
+  let promoId: string | null = null;
+  if (input.promo_code.trim()) {
+    const promo = await validatePromoCode(input.promo_code, subtotal);
+    if (promo.error) return { error: `Promo code: ${promo.error}` };
+    discount = promo.discount ?? 0;
+    promoId = promo.promo_id ?? null;
+  }
+
+  const total = Math.max(0, subtotal - discount);
+
+  const { data: orderNumber, error: numError } = await supabase.rpc("generate_doc_number", {
+    p_prefix: "ORD",
+  });
+  if (numError || !orderNumber) return { error: "Could not create the order." };
+
+  const { data: order, error: orderError } = await supabase
+    .from("orders")
+    .insert({
+      order_number: orderNumber,
+      customer_id: profile.id,
+      customer_name: input.customer_name.trim(),
+      customer_email: profile.id ? undefined : null,
+      customer_phone: input.customer_phone.trim(),
+      fulfillment: input.fulfillment,
+      address: input.fulfillment === "delivery" ? input.address.trim() : null,
+      order_notes: input.order_notes.trim() || null,
+      payment_method: input.payment_method,
+      subtotal,
+      discount_amount: discount,
+      promo_id: promoId,
+      total,
+      status: "pending",
+      payment_status: "unpaid",
+    })
+    .select("id, order_number")
+    .single();
+
+  if (orderError) return { error: orderError.message };
+
+  const { error: itemsError } = await supabase
+    .from("order_items")
+    .insert(lines.map((l) => ({ ...l, order_id: order.id })));
+
+  if (itemsError) {
+    // roll back the order to avoid orphaned records
+    await supabase.from("orders").delete().eq("id", order.id);
+    return { error: itemsError.message };
+  }
+
+  revalidatePath("/admin/sales");
+  revalidatePath("/account/orders");
+
+  return { success: "Order placed successfully!", order_number: order.order_number };
+}

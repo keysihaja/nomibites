@@ -1,0 +1,211 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import {
+  CakeSlice,
+  ShoppingCart,
+  Star,
+  CheckCircle2,
+  AlertCircle,
+  ArrowLeft,
+  Plus,
+  Minus,
+  Store,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useCart } from "@/lib/cart-context";
+import { useToast } from "@/components/ui/toast";
+import { formatIDR, formatDate } from "@/lib/utils";
+import type { Product, Feedback } from "@/types/database";
+
+interface ProductDetailProps {
+  product: Product & { product_categories?: { name: string } | null };
+  reviews: (Feedback & { profiles?: { full_name: string } | null })[];
+}
+
+export function ProductDetailClient({ product, reviews }: ProductDetailProps) {
+  const { addItem } = useCart();
+  const { toast } = useToast();
+  const [qty, setQty] = React.useState(1);
+
+  const canOrder = product.is_available && product.selling_price > 0;
+
+  const handleAddToCart = () => {
+    if (!canOrder) return;
+    addItem({
+      productId: product.id,
+      name: product.name,
+      variant: product.variant,
+      price: product.selling_price,
+      quantity: qty,
+    });
+    toast({
+      title: "Berhasil ditambahkan!",
+      description: `${qty}x ${product.name} dimasukkan ke keranjang.`,
+      variant: "success",
+    });
+  };
+
+  const avgRating =
+    reviews.length > 0
+      ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+      : null;
+
+  return (
+    <div className="space-y-10">
+      <Link
+        href="/catalog"
+        className="inline-flex items-center gap-2 text-xs font-semibold text-chocolate hover:text-caramel transition"
+      >
+        <ArrowLeft className="h-4 w-4" /> Kembali ke Katalog
+      </Link>
+
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
+        {/* Product Visual */}
+        <div className="aspect-square w-full rounded-2xl border border-caramel/20 bg-gradient-to-br from-cream to-softbeige p-8 flex flex-col items-center justify-center text-center shadow-sm">
+          <div className="flex h-28 w-28 items-center justify-center rounded-3xl bg-white shadow-md border border-caramel/20 text-chocolate mb-4">
+            <CakeSlice className="h-16 w-16 text-caramel" />
+          </div>
+          <span className="rounded-full bg-caramel/10 border border-caramel/30 px-3.5 py-1 text-xs font-semibold text-chocolate">
+            {product.variant || product.product_categories?.name || "Bakery"}
+          </span>
+          <p className="mt-2 text-xs text-mutedbrown">Dipanggang Homemade oleh Bites Numi</p>
+        </div>
+
+        {/* Product Info & Order Action */}
+        <div className="flex flex-col justify-between space-y-6">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs uppercase tracking-wider text-mutedbrown font-semibold">
+                {product.product_categories?.name || "Brownies"}
+              </span>
+              {avgRating && (
+                <div className="flex items-center gap-1 rounded bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700 border border-amber-200">
+                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                  {avgRating} ({reviews.length} ulasan)
+                </div>
+              )}
+            </div>
+
+            <h1 className="font-display text-3xl font-bold text-chocolate sm:text-4xl">
+              {product.name}
+            </h1>
+
+            <div className="flex items-baseline gap-3">
+              <span className="font-display text-3xl font-bold text-chocolate">
+                {product.selling_price > 0 ? formatIDR(product.selling_price) : "Harga Sedang Dihitung"}
+              </span>
+              {product.is_available ? (
+                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                  Tersedia untuk dipesan
+                </span>
+              ) : (
+                <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">
+                  Sedang tidak tersedia
+                </span>
+              )}
+            </div>
+
+            <p className="text-sm text-charcoal/80 leading-relaxed pt-2">
+              {product.description ||
+                "Varian dessert istimewa dari Bites Numi. Dibuat dengan takaran resep seimbang dan bahan-bahan pilihan Toko Sri Rejeki Banyumanik."}
+            </p>
+
+            <div className="rounded-xl border border-caramel/20 bg-cream/40 p-4 text-xs space-y-1.5">
+              <p className="font-semibold text-chocolate flex items-center gap-1.5">
+                <Store className="h-4 w-4 text-caramel" /> Tersedia juga di Kantin FEB UNDIP
+              </p>
+              <p className="text-mutedbrown">
+                Bisa dibeli langsung di etalase kantin kampus selama persediaan konsinyasi hari itu masih ada.
+              </p>
+            </div>
+          </div>
+
+          {/* Action box */}
+          <div className="rounded-2xl border border-caramel/20 bg-white p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-charcoal">Jumlah Pesanan:</span>
+              <div className="flex items-center rounded-lg border border-caramel/30 bg-cream/30 p-1">
+                <button
+                  onClick={() => setQty(Math.max(1, qty - 1))}
+                  className="rounded p-1 text-chocolate hover:bg-cream transition"
+                  disabled={qty <= 1}
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="w-12 text-center text-sm font-bold text-chocolate">{qty}</span>
+                <button
+                  onClick={() => setQty(qty + 1)}
+                  className="rounded p-1 text-chocolate hover:bg-cream transition"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-cream-dark pt-3">
+              <span className="text-xs text-mutedbrown">Total:</span>
+              <span className="font-display text-xl font-bold text-chocolate">
+                {product.selling_price > 0 ? formatIDR(product.selling_price * qty) : "-"}
+              </span>
+            </div>
+
+            <Button
+              size="lg"
+              className="w-full gap-2"
+              disabled={!canOrder}
+              onClick={handleAddToCart}
+            >
+              <ShoppingCart className="h-5 w-5" />
+              {canOrder ? "Tambahkan ke Keranjang" : "Belum Dapat Dipesan"}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Customer Reviews Section */}
+      <div className="border-t border-caramel/20 pt-10">
+        <h2 className="font-display text-2xl font-bold text-chocolate mb-6">
+          Ulasan Pelanggan ({reviews.length})
+        </h2>
+
+        {reviews.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-caramel/30 bg-white p-8 text-center text-mutedbrown">
+            <p className="text-sm">Belum ada ulasan untuk varian ini.</p>
+            <p className="text-xs mt-1">Jadilah yang pertama mencoba dan memberikan ulasan!</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {reviews.map((r) => (
+              <Card key={r.id} className="p-4 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex text-amber-500">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`h-3.5 w-3.5 ${
+                            i < r.rating ? "fill-amber-400 text-amber-400" : "text-gray-200"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-[11px] text-mutedbrown">{formatDate(r.created_at)}</span>
+                  </div>
+                  <p className="text-xs text-charcoal italic leading-relaxed">
+                    &quot;{r.comment || "Suka banget!"}&quot;
+                  </p>
+                </div>
+                <p className="mt-3 border-t border-cream-dark pt-2 text-xs font-semibold text-chocolate">
+                  {r.profiles?.full_name || "Pelanggan Bites Numi"}
+                </p>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
