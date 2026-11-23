@@ -99,31 +99,47 @@ function Modal({ open, onClose, title, description, children, size = "md" }: Mod
 interface ConfirmDialogProps {
   open: boolean;
   title: string;
-  message: string;
+  message?: string;
+  description?: string;
   confirmLabel?: string;
   destructive?: boolean;
-  onConfirm: () => void;
-  onCancel: () => void;
+  variant?: string;
+  loading?: boolean;
+  onConfirm: () => void | Promise<void>;
+  onCancel?: () => void;
+  onClose?: () => void;
 }
 
 function ConfirmDialog({
   open,
   title,
   message,
+  description,
   confirmLabel = "Confirm",
   destructive = true,
+  variant,
+  loading = false,
   onConfirm,
   onCancel,
+  onClose,
 }: ConfirmDialogProps) {
+  const handleClose = onClose ?? onCancel ?? (() => {});
+  const isDestructive = variant ? (variant === "destructive" || variant === "danger") : destructive;
+  const displayMessage = description ?? message ?? "";
+
   return (
-    <Modal open={open} onClose={onCancel} title={title} size="md">
-      <p className="text-sm text-charcoal">{message}</p>
+    <Modal open={open} onClose={handleClose} title={title} size="md">
+      <p className="text-sm text-charcoal">{displayMessage}</p>
       <div className="mt-5 flex justify-end gap-2">
-        <Button variant="outline" onClick={onCancel}>
-          Cancel
+        <Button variant="outline" onClick={handleClose} disabled={loading}>
+          Batal
         </Button>
-        <Button variant={destructive ? "destructive" : "default"} onClick={onConfirm}>
-          {confirmLabel}
+        <Button
+          variant={isDestructive ? "destructive" : "default"}
+          onClick={onConfirm}
+          disabled={loading}
+        >
+          {loading ? "Memproses..." : confirmLabel}
         </Button>
       </div>
     </Modal>

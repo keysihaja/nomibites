@@ -4,16 +4,26 @@ import * as React from "react";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type ToastKind = "success" | "error" | "info";
+export type ToastKind = "success" | "error" | "info";
+
+export type ToastOptions = {
+  title?: string;
+  description?: string;
+  message?: string;
+  variant?: "default" | "destructive" | "success" | "error" | string;
+};
+
+export type ToastInput = string | ToastOptions;
 
 interface ToastItem {
   id: number;
   kind: ToastKind;
+  title?: string;
   message: string;
 }
 
 interface ToastContextValue {
-  toast: (message: string, kind?: ToastKind) => void;
+  toast: (input: ToastInput, kind?: ToastKind) => void;
 }
 
 const ToastContext = React.createContext<ToastContextValue>({
@@ -33,9 +43,27 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toast = React.useCallback(
-    (message: string, kind: ToastKind = "success") => {
+    (input: ToastInput, kindOverride?: ToastKind) => {
+      let message = "";
+      let title: string | undefined;
+      let kind: ToastKind = kindOverride ?? "success";
+
+      if (typeof input === "string") {
+        message = input;
+      } else if (input && typeof input === "object") {
+        title = input.title;
+        message = input.description || input.message || input.title || "";
+        if (input.variant === "destructive" || input.variant === "error") {
+          kind = "error";
+        } else if (input.variant === "info") {
+          kind = "info";
+        } else {
+          kind = kindOverride ?? "success";
+        }
+      }
+
       const id = ++idRef.current;
-      setItems((prev) => [...prev, { id, kind, message }]);
+      setItems((prev) => [...prev, { id, kind, title, message }]);
       setTimeout(() => dismiss(id), 5000);
     },
     [dismiss]
@@ -65,7 +93,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             {t.kind === "info" && (
               <Info className="mt-0.5 h-5 w-5 shrink-0 text-caramel" />
             )}
-            <p className="flex-1 text-sm text-charcoal">{t.message}</p>
+            <div className="flex-1 text-sm text-charcoal">
+              {t.title && <p className="font-semibold text-chocolate text-xs">{t.title}</p>}
+              {t.message && (
+                <p className={cn("text-xs", t.title ? "text-mutedbrown mt-0.5" : "text-charcoal")}>
+                  {t.message}
+                </p>
+              )}
+            </div>
             <button
               onClick={() => dismiss(t.id)}
               className="rounded p-0.5 text-mutedbrown hover:text-charcoal"

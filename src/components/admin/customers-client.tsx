@@ -174,11 +174,11 @@ export function CustomersClient({ customers, canteenSummary }: CustomersClientPr
                     <div>
                       <p className="font-semibold text-chocolate">{ord.order_number}</p>
                       <p className="text-xs text-mutedbrown">
-                        {formatDate(ord.created_at)} • Tipe: {ord.fulfillment_type}
+                        {formatDate(ord.created_at)} • Tipe: {ord.fulfillment}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-bold text-chocolate">{formatIDR(ord.total_amount)}</p>
+                      <p className="font-bold text-chocolate">{formatIDR(ord.total)}</p>
                       <Badge className={STATUS_STYLES[ord.status]}>
                         {humanizeStatus(ord.status)}
                       </Badge>

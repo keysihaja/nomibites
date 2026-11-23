@@ -16,6 +16,7 @@ import {
   Clock,
   ShieldCheck,
   ShoppingBag,
+  CakeSlice,
 } from "lucide-react";
 import type { Product } from "@/types/database";
 

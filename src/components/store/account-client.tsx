@@ -240,18 +240,18 @@ export function AccountClient({
                       <div className="flex items-center justify-between text-xs text-charcoal">
                         <div>
                           <p>
-                            Metode: <strong className="capitalize">{ord.fulfillment_type}</strong>
+                            Metode: <strong className="capitalize">{ord.fulfillment}</strong>
                           </p>
-                          {ord.delivery_address && (
+                          {ord.address && (
                             <p className="text-mutedbrown line-clamp-1 mt-0.5">
-                              Tujuan: {ord.delivery_address}
+                              Tujuan: {ord.address}
                             </p>
                           )}
                         </div>
                         <div className="text-right">
                           <span className="text-mutedbrown">Total Belanja:</span>
                           <p className="font-display text-lg font-bold text-chocolate">
-                            {formatIDR(ord.total_amount)}
+                            {formatIDR(ord.total)}
                           </p>
                         </div>
                       </div>

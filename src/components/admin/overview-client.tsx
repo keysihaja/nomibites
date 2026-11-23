@@ -273,7 +273,7 @@ export function OverviewClient({
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold text-chocolate">{formatIDR(ord.total_amount)}</p>
+                      <p className="font-semibold text-chocolate">{formatIDR(ord.total)}</p>
                       <Badge className={STATUS_STYLES[ord.status] || "bg-gray-100 text-gray-800"}>
                         {humanizeStatus(ord.status)}
                       </Badge>
@@ -355,9 +355,9 @@ export function OverviewClient({
                 {activeProductions.map((p) => (
                   <div key={p.id} className="flex items-center justify-between py-3">
                     <div>
-                      <p className="font-medium text-chocolate">{p.production_number}</p>
+                      <p className="font-medium text-chocolate">{p.order_number}</p>
                       <p className="text-xs text-mutedbrown">
-                        {p.products?.name || "Produk"} • Target: {p.target_quantity} pcs ({p.batch_count} batch)
+                        {p.products?.name || "Produk"} • Target: {p.planned_qty} pcs ({p.planned_batches} batch)
                       </p>
                     </div>
                     <div className="text-right">
@@ -365,7 +365,7 @@ export function OverviewClient({
                         {humanizeStatus(p.status)}
                       </Badge>
                       <p className="mt-1 text-xs text-mutedbrown">
-                        Tgl: {p.planned_date ? formatDate(p.planned_date) : "-"}
+                        Tgl: {p.scheduled_date ? formatDate(p.scheduled_date) : "-"}
                       </p>
                     </div>
                   </div>

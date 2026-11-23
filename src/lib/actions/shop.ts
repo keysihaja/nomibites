@@ -15,15 +15,22 @@ export interface CheckoutInput {
   items: CartLine[];
   customer_name: string;
   customer_phone: string;
+  customer_email?: string;
   fulfillment: "delivery" | "pickup";
   address: string;
-  order_notes: string;
-  payment_method: string;
+  order_notes?: string;
+  notes?: string;
+  payment_method?: string;
   promo_code: string;
 }
 
-interface CheckoutResult extends ActionResult {
+export interface CheckoutResult extends ActionResult {
+  order_id?: string;
+  orderId?: string;
   order_number?: string;
+  orderNumber?: string;
+  total?: number;
+  totalAmount?: number;
 }
 
 /**
@@ -143,12 +150,12 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
       order_number: orderNumber,
       customer_id: profile.id,
       customer_name: input.customer_name.trim(),
-      customer_email: profile.id ? undefined : null,
+      customer_email: input.customer_email?.trim() || null,
       customer_phone: input.customer_phone.trim(),
       fulfillment: input.fulfillment,
       address: input.fulfillment === "delivery" ? input.address.trim() : null,
-      order_notes: input.order_notes.trim() || null,
-      payment_method: input.payment_method,
+      order_notes: (input.notes || input.order_notes || "").trim() || null,
+      payment_method: input.payment_method || "transfer",
       subtotal,
       discount_amount: discount,
       promo_id: promoId,
@@ -174,5 +181,13 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
   revalidatePath("/admin/sales");
   revalidatePath("/account/orders");
 
-  return { success: "Order placed successfully!", order_number: order.order_number };
+  return {
+    success: "Order placed successfully!",
+    order_number: order.order_number,
+    orderNumber: order.order_number,
+    order_id: order.id,
+    orderId: order.id,
+    total,
+    totalAmount: total,
+  };
 }
