@@ -1,18 +1,21 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
+const FALLBACK_URL = "https://placeholder-nomibites.supabase.co";
+const FALLBACK_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.placeholder";
+
 /**
  * Server-side Supabase client (anon key — respects RLS).
- * Use for all Server Actions and Route Handlers.
- * The service role key is intentionally NOT used here; it must never
- * bypass RLS for user-driven operations.
+ * Safely handles missing environment variables on initial deployment.
  */
 export function createClient() {
   const cookieStore = cookies();
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || FALLBACK_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || FALLBACK_KEY;
 
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url,
+    key,
     {
       cookies: {
         getAll() {

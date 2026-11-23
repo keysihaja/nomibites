@@ -8,39 +8,59 @@ import type { Profile } from "@/types/database";
  * Get the current authenticated user's profile and email (or null).
  */
 export async function getCurrentUser(): Promise<(Profile & { email?: string }) | null> {
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  try {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+      return null;
+    }
+    const supabase = createClient();
+    const {
+      data: { user },
+      error: userErr,
+    } = await supabase.auth.getUser();
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
+    if (userErr || !user) return null;
 
-  if (!profile) return null;
-  return { ...profile, email: user.email };
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
+
+    if (!profile) return null;
+    return { ...profile, email: user.email };
+  } catch (err) {
+    console.error("getCurrentUser error:", err);
+    return null;
+  }
 }
 
 /**
  * Get the current authenticated user's profile (or null).
  */
 export async function getCurrentProfile(): Promise<Profile | null> {
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  try {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+      return null;
+    }
+    const supabase = createClient();
+    const {
+      data: { user },
+      error: userErr,
+    } = await supabase.auth.getUser();
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
+    if (userErr || !user) return null;
 
-  return profile ?? null;
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
+
+    return profile ?? null;
+  } catch (err) {
+    console.error("getCurrentProfile error:", err);
+    return null;
+  }
 }
 
 /**
