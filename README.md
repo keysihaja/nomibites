@@ -3,10 +3,15 @@
 > **"Sweet Moments, Baked with Love."**  
 > Sistem pengelolaan bisnis terintegrasi yang dirancang khusus sesuai alur operasional nyata UMKM bakery **Bites Numi** (Semarang).
 
+[![Live Production](https://img.shields.io/badge/Production%20URL-nomibitess.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://nomibitess.vercel.app/)
 [![Next.js](https://img.shields.io/badge/Next.js-14.2.13-black?style=flat&logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue?style=flat&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=flat&logo=supabase)](https://supabase.com/)
+
+---
+
+> 🚀 **Live Production Deployment:** [https://nomibitess.vercel.app/](https://nomibitess.vercel.app/)
 
 ---
 

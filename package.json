@@ -2,6 +2,7 @@
   "name": "nomibites",
   "version": "1.0.0",
   "private": true,
+  "homepage": "https://nomibitess.vercel.app",
   "description": "Nomibites — Integrated Business Management System (ERP + SCM + CRM) for Bites Numi bakery",
   "scripts": {
     "dev": "next dev",
