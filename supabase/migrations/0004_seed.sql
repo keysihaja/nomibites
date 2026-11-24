@@ -49,7 +49,7 @@ insert into public.expense_categories (name) values
 
 -- Business contact info: intentionally empty. Admin fills real values in Settings.
 insert into public.site_settings (key, value) values
-  ('contact_whatsapp', ''),
+  ('contact_whatsapp', '+6281239982218'),
   ('contact_instagram', ''),
   ('contact_email', ''),
   ('contact_address', ''),

@@ -100,7 +100,7 @@ export default async function ProductDetailPage({
   let reviews: any[] = [];
   const settingsMap: Record<string, string> = {
     canteen_location: "Kantin Utama FEB Universitas Diponegoro (Tembalang, Semarang)",
-    contact_whatsapp: "6281234567890",
+    contact_whatsapp: "6281239982218",
   };
 
   try {

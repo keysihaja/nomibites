@@ -114,7 +114,7 @@ export default async function HomePage() {
   let feedbackList = FALLBACK_FEEDBACK;
   let settingsMap: Record<string, string> = {
     canteen_location: "Kantin Utama FEB Universitas Diponegoro (Tembalang, Semarang)",
-    contact_whatsapp: "6281234567890",
+    contact_whatsapp: "6281239982218",
     pickup_schedule: "Senin - Jumat: 08.30 - 16.00 WIB",
   };
 

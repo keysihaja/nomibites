@@ -91,7 +91,7 @@ export default async function CatalogPage() {
   let categories = FALLBACK_CATEGORIES;
   const settingsMap: Record<string, string> = {
     canteen_location: "Kantin Utama FEB Universitas Diponegoro (Tembalang, Semarang)",
-    contact_whatsapp: "6281234567890",
+    contact_whatsapp: "6281239982218",
   };
 
   try {
