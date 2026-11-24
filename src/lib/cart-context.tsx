@@ -8,6 +8,7 @@ export interface CartItem {
   variant: string | null;
   price: number;
   quantity: number;
+  maxStock?: number | null;
   imageUrl?: string | null;
 }
 
@@ -55,13 +56,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems((prev) => {
       const existing = prev.find((i) => i.productId === newItem.productId);
       if (existing) {
+        const targetQty = existing.quantity + newItem.quantity;
+        const cappedQty =
+          newItem.maxStock !== undefined && newItem.maxStock !== null
+            ? Math.min(targetQty, newItem.maxStock)
+            : targetQty;
         return prev.map((i) =>
           i.productId === newItem.productId
-            ? { ...i, quantity: i.quantity + newItem.quantity }
+            ? { ...i, quantity: cappedQty, maxStock: newItem.maxStock ?? i.maxStock }
             : i
         );
       }
-      return [...prev, newItem];
+      const initialQty =
+        newItem.maxStock !== undefined && newItem.maxStock !== null
+          ? Math.min(newItem.quantity, newItem.maxStock)
+          : newItem.quantity;
+      return [...prev, { ...newItem, quantity: initialQty }];
     });
   }, []);
 
@@ -75,7 +85,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     setItems((prev) =>
-      prev.map((i) => (i.productId === productId ? { ...i, quantity } : i))
+      prev.map((i) => {
+        if (i.productId !== productId) return i;
+        const cappedQty =
+          i.maxStock !== undefined && i.maxStock !== null
+            ? Math.min(quantity, i.maxStock)
+            : quantity;
+        return { ...i, quantity: cappedQty };
+      })
     );
   }, [removeItem]);
 

@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { InventoryClient } from "@/components/admin/inventory-client";
 import type { Ingredient, Product } from "@/types/database";
 
-export const metadata = { title: "Inventory" };
+export const metadata = { title: "Bahan Baku - Nomibites Admin" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminInventoryPage() {

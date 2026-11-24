@@ -5,43 +5,38 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
-  CakeSlice,
+  Wheat,
   BookOpen,
   Factory,
   Boxes,
+  History,
   ShoppingCart,
   Store,
-  Truck,
-  Building2,
-  Wallet,
-  Users,
-  MessageSquareWarning,
-  Megaphone,
-  BarChart3,
+  CakeSlice,
   Settings,
   LogOut,
   Menu,
   X,
+  ExternalLink,
 } from "lucide-react";
 import { useState } from "react";
 import { logout } from "@/lib/actions/auth";
 
-const NAV_ITEMS = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
-  { href: "/admin/products", label: "Products", icon: CakeSlice },
-  { href: "/admin/recipes", label: "Recipes & BOM", icon: BookOpen },
-  { href: "/admin/production", label: "Production", icon: Factory },
-  { href: "/admin/inventory", label: "Inventory", icon: Boxes },
-  { href: "/admin/sales", label: "Sales", icon: ShoppingCart },
-  { href: "/admin/consignment", label: "Consignment", icon: Store },
-  { href: "/admin/procurement", label: "Procurement", icon: Truck },
-  { href: "/admin/suppliers", label: "Suppliers", icon: Building2 },
-  { href: "/admin/finance", label: "Finance", icon: Wallet },
-  { href: "/admin/customers", label: "Customers", icon: Users },
-  { href: "/admin/feedback", label: "Feedback & Complaints", icon: MessageSquareWarning },
-  { href: "/admin/promotions", label: "Promotions", icon: Megaphone },
-  { href: "/admin/reports", label: "Reports", icon: BarChart3 },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
+// Core MVP Menu (Section 8)
+const CORE_NAV_ITEMS = [
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/admin/inventory", label: "Bahan Baku", icon: Wheat },
+  { href: "/admin/recipes", label: "Resep Produk", icon: BookOpen },
+  { href: "/admin/production", label: "Produksi", icon: Factory },
+  { href: "/admin/finished-goods", label: "Stok Produk Jadi", icon: Boxes },
+  { href: "/admin/movements", label: "Riwayat Stok", icon: History },
+];
+
+const SECONDARY_NAV_ITEMS = [
+  { href: "/admin/sales", label: "Penjualan & Pesanan", icon: ShoppingCart },
+  { href: "/admin/consignment", label: "Konsinyasi Kantin", icon: Store },
+  { href: "/admin/products", label: "Katalog Produk", icon: CakeSlice },
+  { href: "/admin/settings", label: "Pengaturan Toko", icon: Settings },
 ];
 
 interface SidebarProps {
@@ -52,9 +47,9 @@ export function AdminSidebar({ userName }: SidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const nav = (
-    <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
-      {NAV_ITEMS.map((item) => {
+  const renderNavSection = (items: typeof CORE_NAV_ITEMS) => (
+    <div className="space-y-1">
+      {items.map((item) => {
         const active = item.exact
           ? pathname === item.href
           : pathname.startsWith(item.href);
@@ -65,30 +60,65 @@ export function AdminSidebar({ userName }: SidebarProps) {
             href={item.href}
             onClick={() => setMobileOpen(false)}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all duration-150",
               active
-                ? "bg-caramel/20 text-chocolate"
-                : "text-cream/70 hover:bg-chocolate/60 hover:text-cream"
+                ? "bg-caramel text-white shadow-sm"
+                : "text-cream/80 hover:bg-white/10 hover:text-white"
             )}
           >
-            <Icon className="h-4.5 w-4.5 h-[18px] w-[18px] shrink-0" />
+            <Icon className="h-4.5 w-4.5 shrink-0" />
             {item.label}
           </Link>
         );
       })}
+    </div>
+  );
+
+  const nav = (
+    <nav className="flex-1 space-y-6 overflow-y-auto px-4 py-5">
+      <div>
+        <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-caramel/90">
+          Manajemen Utama
+        </p>
+        {renderNavSection(CORE_NAV_ITEMS)}
+      </div>
+
+      <div>
+        <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-cream/40">
+          Penjualan & Operasional
+        </p>
+        {renderNavSection(SECONDARY_NAV_ITEMS)}
+      </div>
+
+      <div className="pt-2">
+        <Link
+          href="/"
+          target="_blank"
+          className="flex items-center justify-between rounded-xl border border-caramel/30 bg-white/5 px-3.5 py-2.5 text-xs font-semibold text-cream/90 hover:bg-white/10 transition"
+        >
+          <span>Kunjungi Toko Online</span>
+          <ExternalLink className="h-3.5 w-3.5 text-caramel" />
+        </Link>
+      </div>
     </nav>
   );
 
   const footer = (
-    <div className="border-t border-chocolate/60 p-4">
-      <p className="truncate text-sm font-medium text-cream">{userName}</p>
-      <p className="text-xs text-cream/60">Admin / Owner</p>
+    <div className="border-t border-white/10 p-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="truncate text-sm font-bold text-cream">{userName}</p>
+          <span className="inline-block rounded-full bg-caramel/20 px-2 py-0.5 text-[10px] font-semibold text-caramel">
+            Admin / Owner
+          </span>
+        </div>
+      </div>
       <form action={logout} className="mt-3">
         <button
           type="submit"
-          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-cream/70 hover:bg-chocolate/60 hover:text-cream"
+          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-cream/70 hover:bg-white/10 hover:text-cream transition"
         >
-          <LogOut className="h-4 w-4" /> Sign Out
+          <LogOut className="h-4 w-4" /> Keluar (Sign Out)
         </button>
       </form>
     </div>
@@ -96,39 +126,60 @@ export function AdminSidebar({ userName }: SidebarProps) {
 
   return (
     <>
-      {/* mobile top bar */}
-      <div className="sticky top-0 z-40 flex items-center justify-between bg-chocolate px-4 py-3 lg:hidden">
-        <span className="font-display text-lg font-bold text-cream">Nomibites</span>
+      {/* Mobile top bar */}
+      <div className="sticky top-0 z-40 flex items-center justify-between bg-chocolate px-4 py-3 border-b border-caramel/20 lg:hidden">
+        <div className="flex items-center gap-2">
+          <div className="h-8 w-8 rounded-lg bg-caramel flex items-center justify-center font-bold text-chocolate text-xs shadow-xs">
+            NB
+          </div>
+          <span className="font-display font-bold text-cream text-lg">Nomibites Admin</span>
+        </div>
         <button
-          onClick={() => setMobileOpen((v) => !v)}
-          className="rounded-lg p-2 text-cream hover:bg-chocolate/60"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          className="rounded-lg p-1.5 text-cream hover:bg-white/10"
           aria-label="Toggle menu"
         >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
 
+      {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-charcoal/50" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute left-0 top-0 flex h-full w-72 flex-col bg-chocolate">
-            <div className="px-5 py-4">
-              <span className="font-display text-xl font-bold text-cream">Nomibites</span>
-              <p className="text-xs text-cream/60">Bites Numi Admin</p>
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="fixed inset-y-0 left-0 flex w-72 flex-col bg-chocolate shadow-xl">
+            <div className="flex h-16 items-center justify-between px-5 border-b border-white/10">
+              <span className="font-display font-bold text-cream text-lg">Nomibites Admin</span>
+              <button
+                onClick={() => setMobileOpen(false)}
+                className="rounded-lg p-1 text-cream/80 hover:bg-white/10"
+              >
+                <X className="h-5 w-5" />
+              </button>
             </div>
             {nav}
             {footer}
-          </aside>
+          </div>
         </div>
       )}
 
-      {/* desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-chocolate lg:flex">
-        <div className="px-5 py-5">
-          <Link href="/admin" className="block">
-            <span className="font-display text-2xl font-bold text-cream">Nomibites</span>
-            <p className="text-xs text-cream/60">Bites Numi Admin</p>
-          </Link>
+      {/* Desktop sidebar */}
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:inset-y-0 lg:fixed bg-chocolate border-r border-caramel/20">
+        <div className="flex h-18 items-center gap-3 px-6 border-b border-white/10">
+          <div className="h-9 w-9 rounded-xl bg-caramel flex items-center justify-center font-bold text-chocolate shadow-xs">
+            NB
+          </div>
+          <div>
+            <span className="font-display text-lg font-bold text-cream block leading-tight">
+              Nomibites
+            </span>
+            <span className="text-[10px] uppercase font-bold tracking-wider text-caramel">
+              ERP & Produksi UMKM
+            </span>
+          </div>
         </div>
         {nav}
         {footer}

@@ -43,6 +43,15 @@ export function CatalogClient({ products, categories }: CatalogClientProps) {
       });
       return;
     }
+    const currentStock = p.stock_qty ?? 0;
+    if (currentStock <= 0) {
+      toast({
+        title: "Stok Habis",
+        description: `Maaf, stok ${p.name} saat ini sedang habis.`,
+        variant: "error",
+      });
+      return;
+    }
     if (p.selling_price <= 0) {
       toast({
         title: "Harga belum ditentukan",
@@ -58,6 +67,7 @@ export function CatalogClient({ products, categories }: CatalogClientProps) {
       variant: p.variant,
       price: p.selling_price,
       quantity: 1,
+      maxStock: currentStock,
     });
 
     toast({
@@ -122,7 +132,9 @@ export function CatalogClient({ products, categories }: CatalogClientProps) {
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => {
-            const canOrder = p.is_available && p.selling_price > 0;
+            const isOutOfStock = !p.is_available || (p.stock_qty !== null && p.stock_qty <= 0);
+            const canOrder = !isOutOfStock && p.selling_price > 0;
+            const stock = p.stock_qty ?? 0;
 
             return (
               <Card
@@ -141,13 +153,17 @@ export function CatalogClient({ products, categories }: CatalogClientProps) {
                   </div>
 
                   <div className="absolute right-3 top-3">
-                    {p.is_available ? (
-                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                        Tersedia
+                    {isOutOfStock ? (
+                      <span className="rounded-full bg-rose-100 border border-rose-200 px-2.5 py-0.5 text-[11px] font-bold text-rose-800">
+                        Stok Habis
+                      </span>
+                    ) : stock <= 5 ? (
+                      <span className="rounded-full bg-amber-100 border border-amber-200 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                        Sisa {stock} pcs
                       </span>
                     ) : (
-                      <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-semibold text-red-800">
-                        Habis
+                      <span className="rounded-full bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                        Tersedia ({stock} pcs)
                       </span>
                     )}
                   </div>
@@ -177,11 +193,13 @@ export function CatalogClient({ products, categories }: CatalogClientProps) {
                         </p>
                       </div>
 
-                      {p.stock_qty > 0 && (
-                        <span className="text-xs text-mutedbrown">
-                          Stok: {p.stock_qty} pcs
-                        </span>
-                      )}
+                      <span className="text-xs text-mutedbrown font-medium">
+                        {isOutOfStock ? (
+                          <span className="text-rose-600 font-semibold">Stok Habis</span>
+                        ) : (
+                          <span>Stok: {stock} pcs</span>
+                        )}
+                      </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">
@@ -195,10 +213,10 @@ export function CatalogClient({ products, categories }: CatalogClientProps) {
                         size="sm"
                         disabled={!canOrder}
                         onClick={() => handleAddToCart(p)}
-                        className="gap-1.5"
+                        className={`gap-1.5 ${isOutOfStock ? "bg-mutedbrown/20 text-mutedbrown cursor-not-allowed hover:bg-mutedbrown/20" : ""}`}
                       >
                         <ShoppingCart className="h-3.5 w-3.5" />
-                        + Keranjang
+                        {isOutOfStock ? "Habis" : "+ Keranjang"}
                       </Button>
                     </div>
                   </div>

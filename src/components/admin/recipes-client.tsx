@@ -139,7 +139,7 @@ export function RecipesClient({
     if (result.error) {
       toast(result.error, "error");
     } else {
-      toast(result.success ?? "Saved.");
+      toast(result.success ?? "Resep berhasil disimpan.");
       setModalOpen(false);
       reload();
     }
@@ -149,7 +149,7 @@ export function RecipesClient({
     const result = await setRecipeActive(r.id, r.product_id);
     if (result.error) toast(result.error, "error");
     else {
-      toast(result.success ?? "Updated.");
+      toast(result.success ?? "Resep aktif berhasil diperbarui.");
       reload();
     }
   };
@@ -160,7 +160,7 @@ export function RecipesClient({
     setDeleteTarget(null);
     if (result.error) toast(result.error, "error");
     else {
-      toast(result.success ?? "Deleted.");
+      toast(result.success ?? "Resep berhasil dihapus.");
       reload();
     }
   };
@@ -175,11 +175,11 @@ export function RecipesClient({
   return (
     <div>
       <PageHeader
-        title="Recipes & Bill of Materials"
-        description="Define what goes into each product per batch. The material calculator uses this to compute ingredient needs automatically."
+        title="Resep & Komposisi Produk"
+        description="Atur komposisi bahan baku untuk setiap produk per batch. Kalkulator produksi akan otomatis menghitung kebutuhan bahan berdasarkan resep ini."
         actions={
-          <Button onClick={openAdd}>
-            <Plus className="h-4 w-4" /> Add Recipe
+          <Button onClick={openAdd} className="bg-caramel hover:bg-caramel-dark text-white gap-1.5">
+            <Plus className="h-4 w-4" /> Tambah Resep
           </Button>
         }
       />
@@ -188,7 +188,7 @@ export function RecipesClient({
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mutedbrown" />
           <Input
-            placeholder="Search recipes..."
+            placeholder="Cari resep produk..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -203,34 +203,34 @@ export function RecipesClient({
       ) : filtered.length === 0 ? (
         <Card>
           <EmptyState
-            title="No recipes yet"
-            message="Create a recipe so the system can calculate ingredient needs per production batch. Add your ingredients in Inventory first."
-            actionLabel="Add Recipe"
+            title="Belum ada resep produk"
+            message="Buat resep untuk produk agar sistem dapat menghitung kebutuhan bahan baku otomatis saat produksi dijalankan."
+            actionLabel="Tambah Resep Baru"
             onAction={openAdd}
           />
         </Card>
       ) : (
         <div className="space-y-3">
           {filtered.map((r) => (
-            <Card key={r.id} className="overflow-hidden">
+            <Card key={r.id} className="overflow-hidden border border-cream-dark">
               <button
-                className="flex w-full items-center justify-between p-4 text-left"
+                className="flex w-full items-center justify-between p-4 text-left hover:bg-cream/20 transition-colors"
                 onClick={() => setExpanded(expanded === r.id ? null : r.id)}
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-charcoal">{r.name}</span>
+                    <span className="font-semibold text-chocolate text-base">{r.name}</span>
                     {r.is_active && (
-                      <Badge className="bg-green-100 text-green-800">
-                        <Star className="mr-1 h-3 w-3" /> Active version
+                      <Badge className="bg-emerald-100 text-emerald-800 text-xs">
+                        <Star className="mr-1 h-3 w-3 fill-emerald-600" /> Resep Aktif
                       </Badge>
                     )}
                   </div>
-                  <p className="text-sm text-mutedbrown">
-                    {r.products?.name ?? "Unknown product"}
-                    {r.products?.variant ? ` (${r.products.variant})` : ""} — yields{" "}
-                    {formatNumber(r.batch_output_qty)} pcs/batch ·{" "}
-                    {r.recipe_items?.length ?? 0} ingredients
+                  <p className="text-sm text-mutedbrown mt-0.5">
+                    {r.products?.name ?? "Produk"}
+                    {r.products?.variant ? ` (${r.products.variant})` : ""} — Menghasilkan{" "}
+                    <span className="font-medium text-chocolate">{formatNumber(r.batch_output_qty)} pcs</span> per batch ·{" "}
+                    {r.recipe_items?.length ?? 0} komposisi bahan
                   </p>
                 </div>
                 {expanded === r.id ? (
@@ -242,43 +242,43 @@ export function RecipesClient({
 
               {expanded === r.id && (
                 <div className="border-t border-cream-dark bg-cream/40 p-4">
-                  {r.notes && <p className="mb-3 text-sm text-mutedbrown">{r.notes}</p>}
+                  {r.notes && <p className="mb-3 text-sm text-mutedbrown italic">{r.notes}</p>}
                   <Table>
                     <THead>
                       <tr>
-                        <TH>Ingredient</TH>
-                        <TH>Quantity per batch</TH>
-                        <TH>Unit</TH>
-                        <TH>Note</TH>
+                        <TH>Nama Bahan Baku</TH>
+                        <TH>Jumlah Kebutuhan per Batch</TH>
+                        <TH>Satuan</TH>
+                        <TH>Catatan</TH>
                       </tr>
                     </THead>
                     <TBody>
                       {(r.recipe_items ?? []).map((ri) => (
                         <TR key={ri.id}>
-                          <TD>{ri.ingredients?.name ?? "?"}</TD>
-                          <TD>{formatNumber(ri.quantity, 4)}</TD>
+                          <TD className="font-medium text-chocolate">{ri.ingredients?.name ?? "?"}</TD>
+                          <TD className="font-mono font-semibold">{formatNumber(ri.quantity, 4)}</TD>
                           <TD>{ri.ingredients?.unit ?? "-"}</TD>
                           <TD className="text-mutedbrown">{ri.note ?? "-"}</TD>
                         </TR>
                       ))}
                     </TBody>
                   </Table>
-                  <div className="mt-3 flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => openEdit(r)}>
-                      <Pencil className="h-3.5 w-3.5" /> Edit
+                  <div className="mt-4 flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => openEdit(r)} className="border-caramel/40 text-chocolate hover:bg-cream">
+                      <Pencil className="h-3.5 w-3.5 mr-1" /> Edit Resep
                     </Button>
                     {!r.is_active && (
-                      <Button variant="outline" size="sm" onClick={() => handleSetActive(r)}>
-                        <Star className="h-3.5 w-3.5" /> Set as active version
+                      <Button variant="outline" size="sm" onClick={() => handleSetActive(r)} className="border-emerald-300 text-emerald-700 hover:bg-emerald-50">
+                        <Star className="h-3.5 w-3.5 mr-1" /> Jadikan Resep Aktif
                       </Button>
                     )}
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => setDeleteTarget(r)}
-                      className="text-red-500"
+                      className="text-red-600 hover:bg-red-50 hover:text-red-700 ml-auto"
                     >
-                      <Trash2 className="h-3.5 w-3.5" /> Delete
+                      <Trash2 className="h-3.5 w-3.5 mr-1" /> Hapus
                     </Button>
                   </div>
                 </div>
@@ -292,14 +292,14 @@ export function RecipesClient({
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editingId ? "Edit Recipe" : "Add Recipe"}
-        description="Quantities are stored in each ingredient's base unit (as defined in Inventory). You may enter them in kg/liter and the system converts automatically."
+        title={editingId ? "Edit Resep Produk" : "Tambah Resep Produk Baru"}
+        description="Tentukan jumlah bahan baku yang dibutuhkan untuk 1 batch produksi. Jumlah dapat diinput fleksibel sesuai resep dapur Anda."
         size="lg"
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Product" required>
+          <Field label="Pilih Produk" required>
             <Select value={productId} onChange={(e) => setProductId(e.target.value)}>
-              <option value="">Select product...</option>
+              <option value="">Pilih produk...</option>
               {products
                 .filter((p) => p.is_active)
                 .map((p) => (
@@ -310,10 +310,10 @@ export function RecipesClient({
                 ))}
             </Select>
           </Field>
-          <Field label="Recipe Name" required hint="e.g. Fudge Brownies — v1">
-            <Input value={recipeName} onChange={(e) => setRecipeName(e.target.value)} />
+          <Field label="Nama Resep" required hint="Contoh: Resep Standar Fudge Brownies 20x20">
+            <Input value={recipeName} onChange={(e) => setRecipeName(e.target.value)} placeholder="Nama resep..." />
           </Field>
-          <Field label="Batch Output (pcs per batch)" required>
+          <Field label="Hasil per Batch (Output pcs)" required hint="Berapa pcs produk yang dihasilkan dari 1 batch resep">
             <Input
               type="number"
               min="1"
@@ -322,20 +322,20 @@ export function RecipesClient({
               onChange={(e) => setBatchOutput(e.target.value)}
             />
           </Field>
-          <Field label="Version status">
-            <label className="flex items-center gap-2 text-sm">
+          <Field label="Status Resep">
+            <label className="flex items-center gap-2 text-sm pt-2">
               <input
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                className="h-4 w-4 rounded border-cocoa/40"
+                className="h-4 w-4 rounded border-cocoa/40 text-caramel focus:ring-caramel"
               />
-              Set as the active version for this product
+              Jadikan resep aktif untuk produk ini
             </label>
           </Field>
 
           <div className="sm:col-span-2">
-            <p className="mb-2 text-sm font-medium">Ingredients (Bill of Materials)</p>
+            <p className="mb-2 text-sm font-semibold text-chocolate">Daftar Komposisi Bahan Baku</p>
             <div className="space-y-2">
               {items.map((item, idx) => {
                 const ing = ingredientMap.get(item.ingredient_id);
@@ -347,13 +347,13 @@ export function RecipesClient({
                         try {
                           return `→ ${formatNumber(convertUnit(Number(item.quantity) || 0, item.display_unit, baseUnit), 4)} ${baseUnit}`;
                         } catch {
-                          return "incompatible unit";
+                          return "satuan tidak cocok";
                         }
                       })()
                     : null;
 
                 return (
-                  <div key={idx} className="flex flex-wrap items-end gap-2">
+                  <div key={idx} className="flex flex-wrap items-end gap-2 bg-cream/30 p-2 rounded-lg border border-cream-dark">
                     <Select
                       value={item.ingredient_id}
                       onChange={(e) => {
@@ -369,12 +369,12 @@ export function RecipesClient({
                       }}
                       className="min-w-[180px] flex-1"
                     >
-                      <option value="">Select ingredient...</option>
+                      <option value="">Pilih bahan baku...</option>
                       {ingredients
                         .filter((i) => i.is_active)
                         .map((i) => (
                           <option key={i.id} value={i.id}>
-                            {i.name} ({i.unit})
+                            {i.name} (Stok: {i.current_stock} {i.unit})
                           </option>
                         ))}
                     </Select>
@@ -382,7 +382,7 @@ export function RecipesClient({
                       type="number"
                       min="0"
                       step="0.0001"
-                      placeholder="Qty"
+                      placeholder="Jumlah"
                       value={item.quantity}
                       onChange={(e) =>
                         setItems((prev) =>
@@ -391,7 +391,7 @@ export function RecipesClient({
                           )
                         )
                       }
-                      className="w-28"
+                      className="w-28 font-mono"
                     />
                     <Select
                       value={item.display_unit}
@@ -411,15 +411,16 @@ export function RecipesClient({
                       ))}
                     </Select>
                     {converted && (
-                      <span className="pb-2.5 text-xs text-mutedbrown">{converted}</span>
+                      <span className="pb-2.5 text-xs text-mutedbrown font-mono">{converted}</span>
                     )}
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))}
-                      title="Remove"
+                      title="Hapus Bahan"
+                      className="text-red-500 hover:text-red-700 hover:bg-red-50"
                     >
-                      <Trash2 className="h-4 w-4 text-red-500" />
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 );
@@ -428,7 +429,7 @@ export function RecipesClient({
             <Button
               variant="outline"
               size="sm"
-              className="mt-2"
+              className="mt-2 border-caramel/40 text-chocolate hover:bg-cream"
               onClick={() =>
                 setItems((prev) => [
                   ...prev,
@@ -440,29 +441,29 @@ export function RecipesClient({
                 ])
               }
             >
-              <Plus className="h-3.5 w-3.5" /> Add Ingredient
+              <Plus className="h-3.5 w-3.5 mr-1" /> Tambah Bahan ke Resep
             </Button>
           </div>
 
-          <Field label="Notes" className="sm:col-span-2">
-            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <Field label="Catatan Tambahan (Opsional)" className="sm:col-span-2">
+            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Instruksi pencampuran atau catatan khusus..." />
           </Field>
         </div>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="outline" onClick={() => setModalOpen(false)}>
-            Cancel
+            Batal
           </Button>
-          <Button onClick={handleSave} disabled={saving}>
-            {saving ? "Saving..." : editingId ? "Update Recipe" : "Create Recipe"}
+          <Button onClick={handleSave} disabled={saving} className="bg-caramel hover:bg-caramel-dark text-white">
+            {saving ? "Menyimpan..." : editingId ? "Perbarui Resep" : "Simpan Resep"}
           </Button>
         </div>
       </Modal>
 
       <ConfirmDialog
         open={!!deleteTarget}
-        title="Delete recipe?"
-        message={`"${deleteTarget?.name}" will be permanently deleted. Recipes used by production orders cannot be deleted — deactivate them instead.`}
-        confirmLabel="Delete"
+        title="Hapus resep produk?"
+        message={`"${deleteTarget?.name}" akan dihapus permanen. Resep yang sedang digunakan pada pesanan produksi tidak dapat dihapus.`}
+        confirmLabel="Hapus Resep"
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
       />

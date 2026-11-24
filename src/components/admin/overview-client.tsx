@@ -3,37 +3,24 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  DollarSign,
-  ShoppingCart,
-  CakeSlice,
   Boxes,
+  CakeSlice,
   AlertTriangle,
   Factory,
-  TrendingUp,
   ArrowUpRight,
   ArrowDownRight,
-  Store,
-  Calendar,
-  CheckCircle2,
+  TrendingUp,
   Clock,
+  History,
+  CheckCircle2,
   ChevronRight,
+  PackageCheck,
+  Package,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, Badge } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatIDR, formatDate, humanizeStatus, STATUS_STYLES } from "@/lib/utils";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-  Legend,
-  LineChart,
-  Line,
-} from "recharts";
-import type { Order, ProductionOrder, FinancialTransaction, Ingredient, Product } from "@/types/database";
+import type { Order, ProductionOrder, FinancialTransaction, Ingredient, Product, InventoryMovement } from "@/types/database";
 
 interface OverviewProps {
   stats: {
@@ -43,11 +30,14 @@ interface OverviewProps {
     totalOrders: number;
     totalProducts: number;
     totalRawMaterials: number;
+    totalFinishedGoodsStock: number;
     lowStockCount: number;
     totalProductions: number;
   };
   recentOrders: (Order & { profiles?: { full_name: string; phone: string | null } | null })[];
   recentTransactions: FinancialTransaction[];
+  recentProductions?: (ProductionOrder & { products?: { name: string; variant: string | null } | null })[];
+  recentMovements?: (InventoryMovement & { ingredients?: { name: string; unit: string } | null; products?: { name: string; variant: string | null } | null })[];
   activeProductions: (ProductionOrder & { products?: { name: string; variant: string | null } | null })[];
   lowStockMaterials: Ingredient[];
   financialTrend: { date: string; income: number; expense: number }[];
@@ -57,223 +47,307 @@ export function OverviewClient({
   stats,
   recentOrders,
   recentTransactions,
+  recentProductions = [],
+  recentMovements = [],
   activeProductions,
   lowStockMaterials,
-  financialTrend,
 }: OverviewProps) {
-  const [period, setPeriod] = React.useState<"today" | "week" | "month" | "all">("month");
-
   return (
     <div className="space-y-6">
-      {/* Header with period toggle */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Header */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold text-chocolate sm:text-3xl">
-            Business Overview
+            Dashboard Manajemen Nomibites
           </h1>
           <p className="mt-1 text-sm text-mutedbrown">
-            Ringkasan performa terintegrasi Bites Numi (ERP, SCM, dan CRM).
+            Ringkasan operasional harian: stok bahan baku, resep, produksi, dan produk jadi.
           </p>
         </div>
-        <div className="inline-flex rounded-lg border border-caramel/30 bg-white p-1 shadow-sm">
-          {(["today", "week", "month", "all"] as const).map((p) => (
-            <button
-              key={p}
-              onClick={() => setPeriod(p)}
-              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                period === p
-                  ? "bg-caramel text-white"
-                  : "text-charcoal hover:bg-cream"
-              }`}
-            >
-              {p === "today"
-                ? "Hari Ini"
-                : p === "week"
-                ? "Minggu Ini"
-                : p === "month"
-                ? "Bulan Ini"
-                : "Semua"}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <Link href="/admin/production">
+            <Button size="sm" className="bg-caramel hover:bg-caramel-dark text-white gap-1.5">
+              <Factory className="h-4 w-4" />
+              Kalkulator Produksi
+            </Button>
+          </Link>
+          <Link href="/admin/inventory">
+            <Button size="sm" variant="outline" className="border-caramel/40 text-chocolate hover:bg-cream gap-1.5">
+              <Boxes className="h-4 w-4" />
+              Kelola Bahan
+            </Button>
+          </Link>
         </div>
       </div>
 
-      {/* Summary Cards */}
+      {/* 4 Core MVP Metrics */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* Total Revenue */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-mutedbrown">
-              Total Revenue
-            </span>
-            <div className="rounded-lg bg-green-100 p-2 text-green-700">
-              <DollarSign className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="font-display text-2xl font-bold text-chocolate">
-              {formatIDR(stats.totalRevenue)}
-            </div>
-            <p className="mt-1 flex items-center text-xs text-mutedbrown">
-              <span className="font-medium text-green-700">Penjualan Diakui</span>
-              <span className="ml-1">(Direct + Kantin Settled)</span>
-            </p>
-          </CardContent>
-        </Card>
+        {/* Total Bahan Baku */}
+        <Link href="/admin/inventory">
+          <Card className="hover:border-caramel/50 transition-colors cursor-pointer">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-mutedbrown">
+                Total Bahan Baku
+              </span>
+              <div className="rounded-lg bg-caramel/15 p-2 text-caramel">
+                <Boxes className="h-4 w-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="font-display text-2xl font-bold text-chocolate">
+                {stats.totalRawMaterials} <span className="text-sm font-normal text-mutedbrown">jenis</span>
+              </div>
+              <p className="mt-1 text-xs text-mutedbrown">
+                Terdaftar di master inventaris bahan
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
 
-        {/* Estimated Net Profit */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-mutedbrown">
-              Net Profit (Est.)
-            </span>
-            <div className={`rounded-lg p-2 ${stats.netProfit >= 0 ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>
-              <TrendingUp className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className={`font-display text-2xl font-bold ${stats.netProfit >= 0 ? "text-emerald-700" : "text-red-700"}`}>
-              {formatIDR(stats.netProfit)}
-            </div>
-            <p className="mt-1 text-xs text-mutedbrown">
-              Revenue - Pengeluaran ({formatIDR(stats.totalExpenses)})
-            </p>
-          </CardContent>
-        </Card>
+        {/* Total Produk Terdaftar */}
+        <Link href="/admin/finished-goods">
+          <Card className="hover:border-caramel/50 transition-colors cursor-pointer">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-mutedbrown">
+                Total Produk
+              </span>
+              <div className="rounded-lg bg-amber-100 p-2 text-amber-800">
+                <CakeSlice className="h-4 w-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="font-display text-2xl font-bold text-chocolate">
+                {stats.totalProducts} <span className="text-sm font-normal text-mutedbrown">produk aktif</span>
+              </div>
+              <p className="mt-1 text-xs text-mutedbrown">
+                Katalog brownies, cookies & bites
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
 
-        {/* Total Orders */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-mutedbrown">
-              Total Orders
-            </span>
-            <div className="rounded-lg bg-caramel/20 p-2 text-caramel">
-              <ShoppingCart className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="font-display text-2xl font-bold text-chocolate">
-              {stats.totalOrders}
-            </div>
-            <p className="mt-1 text-xs text-mutedbrown">
-              Pesanan online pelanggan website
-            </p>
-          </CardContent>
-        </Card>
+        {/* Total Stok Produk Jadi */}
+        <Link href="/admin/finished-goods">
+          <Card className="hover:border-caramel/50 transition-colors cursor-pointer">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-mutedbrown">
+                Stok Produk Jadi
+              </span>
+              <div className="rounded-lg bg-emerald-100 p-2 text-emerald-700">
+                <PackageCheck className="h-4 w-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="font-display text-2xl font-bold text-emerald-800">
+                {stats.totalFinishedGoodsStock} <span className="text-sm font-normal text-mutedbrown">pcs tersedia</span>
+              </div>
+              <p className="mt-1 text-xs text-mutedbrown">
+                Siap dijual online & offline
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
 
-        {/* Low Stock Materials */}
-        <Card className={stats.lowStockCount > 0 ? "border-amber-300 bg-amber-50/40" : ""}>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-mutedbrown">
-              Bahan Menipis
-            </span>
-            <div className={`rounded-lg p-2 ${stats.lowStockCount > 0 ? "bg-amber-100 text-amber-700" : "bg-cream text-mutedbrown"}`}>
-              <AlertTriangle className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className={`font-display text-2xl font-bold ${stats.lowStockCount > 0 ? "text-amber-800" : "text-chocolate"}`}>
-              {stats.lowStockCount} <span className="text-sm font-normal text-mutedbrown">bahan</span>
-            </div>
-            <p className="mt-1 text-xs text-mutedbrown">
-              {stats.lowStockCount > 0 ? "Perlu restock via Procurement" : "Semua stok mencukupi"}
-            </p>
-          </CardContent>
-        </Card>
+        {/* Bahan Baku Low Stock */}
+        <Link href="/admin/inventory">
+          <Card className={`hover:border-amber-400 transition-colors cursor-pointer ${stats.lowStockCount > 0 ? "border-amber-300 bg-amber-50/40" : ""}`}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-mutedbrown">
+                Bahan Baku Low Stock
+              </span>
+              <div className={`rounded-lg p-2 ${stats.lowStockCount > 0 ? "bg-amber-100 text-amber-700 animate-pulse" : "bg-cream text-mutedbrown"}`}>
+                <AlertTriangle className="h-4 w-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className={`font-display text-2xl font-bold ${stats.lowStockCount > 0 ? "text-amber-800" : "text-chocolate"}`}>
+                {stats.lowStockCount} <span className="text-sm font-normal text-mutedbrown">bahan</span>
+              </div>
+              <p className="mt-1 text-xs text-mutedbrown">
+                {stats.lowStockCount > 0 ? "⚠️ Segera restock untuk produksi" : "✓ Semua bahan mencukupi"}
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
       </div>
 
-      {/* Secondary Metrics */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Card className="p-4">
-          <p className="text-xs font-medium text-mutedbrown">Produk Aktif</p>
-          <p className="mt-1 text-xl font-bold text-chocolate">{stats.totalProducts}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-medium text-mutedbrown">Bahan Baku Terdaftar</p>
-          <p className="mt-1 text-xl font-bold text-chocolate">{stats.totalRawMaterials}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-medium text-mutedbrown">Batch Produksi</p>
-          <p className="mt-1 text-xl font-bold text-chocolate">{stats.totalProductions}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-medium text-mutedbrown">Total Pengeluaran</p>
-          <p className="mt-1 text-xl font-bold text-red-700">{formatIDR(stats.totalExpenses)}</p>
-        </Card>
-      </div>
-
-      {/* Financial Chart */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Arus Keuangan & Pendapatan</CardTitle>
-          <CardDescription>
-            Grafik perbandingan Pemasukan vs Pengeluaran berdasarkan pencatatan transaksi nyata.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {financialTrend.length === 0 ? (
-            <div className="flex h-64 flex-col items-center justify-center text-mutedbrown">
-              <TrendingUp className="h-8 w-8 text-caramel/40" />
-              <p className="mt-2 text-sm">Belum ada data transaksi keuangan.</p>
-              <p className="text-xs">Data akan terisi otomatis saat pesanan, konsinyasi, atau PO dicatat.</p>
+      {/* Low Stock Warning Banner if any */}
+      {lowStockMaterials.length > 0 && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50/70 p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5 shrink-0" />
+              <div>
+                <h4 className="text-sm font-semibold text-amber-900">
+                  {lowStockMaterials.length} Bahan Baku Mencapai atau Berada di Bawah Batas Minimum:
+                </h4>
+                <p className="text-xs text-amber-800 mt-0.5">
+                  {lowStockMaterials.map(m => `${m.name} (${m.current_stock} ${m.unit})`).join(", ")}
+                </p>
+              </div>
             </div>
-          ) : (
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={financialTrend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E9DDCC" />
-                  <XAxis dataKey="date" stroke="#A89A8A" fontSize={12} />
-                  <YAxis
-                    stroke="#A89A8A"
-                    fontSize={12}
-                    tickFormatter={(v) => `${(v / 1000).toLocaleString()}k`}
-                  />
-                  <Tooltip
-                    formatter={(val: number) => formatIDR(val)}
-                    contentStyle={{ backgroundColor: "#FFFFFF", borderRadius: "8px", borderColor: "#C58B52" }}
-                  />
-                  <Legend />
-                  <Bar dataKey="income" name="Pemasukan" fill="#2E7D32" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="expense" name="Pengeluaran" fill="#C62828" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            <Link href="/admin/inventory">
+              <Button size="sm" className="bg-amber-700 hover:bg-amber-800 text-white shrink-0 text-xs">
+                Restock / Stock In
+              </Button>
+            </Link>
+          </div>
+        </div>
+      )}
 
-      {/* Two Columns: Recent Orders & Alerts/Upcoming */}
+      {/* Main Operational Tables: Riwayat Produksi & Riwayat Perubahan Stok */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Recent Orders */}
+        {/* Riwayat Produksi Terakhir */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Pesanan Website Terbaru</CardTitle>
-              <CardDescription>Pesanan online yang masuk dari customer</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <Factory className="h-4 w-4 text-caramel" />
+                Produksi Terakhir
+              </CardTitle>
+              <CardDescription>Batch produksi terbaru beserta status dan output</CardDescription>
+            </div>
+            <Link href="/admin/production">
+              <Button variant="ghost" size="sm" className="text-caramel">
+                Buka Produksi <ChevronRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {recentProductions.length === 0 ? (
+              <div className="py-8 text-center text-sm text-mutedbrown">
+                <p>Belum ada rencana atau batch produksi.</p>
+                <Link href="/admin/production" className="text-xs text-caramel hover:underline mt-1 inline-block">
+                  Mulai hitung kebutuhan bahan & batch produksi
+                </Link>
+              </div>
+            ) : (
+              <div className="divide-y divide-cream-dark">
+                {recentProductions.map((p) => (
+                  <div key={p.id} className="flex items-center justify-between py-3">
+                    <div>
+                      <p className="font-medium text-chocolate">{p.order_number}</p>
+                      <p className="text-xs text-mutedbrown">
+                        {p.products?.name || "Produk"} • Target: {p.planned_qty} pcs
+                        {p.actual_qty !== null && p.actual_qty !== undefined && (
+                          <span className="font-semibold text-emerald-700 ml-1">
+                            (Hasil: {p.actual_qty} pcs)
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-[11px] text-mutedbrown/70 mt-0.5">
+                        {formatDate(p.created_at)}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <Badge className={STATUS_STYLES[p.status] || "bg-gray-100 text-gray-800"}>
+                        {humanizeStatus(p.status)}
+                      </Badge>
+                      <p className="mt-1 text-xs text-mutedbrown">
+                        {p.planned_batches} batch
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Riwayat Perubahan Stok Terbaru */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <History className="h-4 w-4 text-caramel" />
+                Riwayat Perubahan Stok
+              </CardTitle>
+              <CardDescription>Pencatatan mutasi bahan baku dan produk jadi</CardDescription>
+            </div>
+            <Link href="/admin/movements">
+              <Button variant="ghost" size="sm" className="text-caramel">
+                Audit Lengkap <ChevronRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {recentMovements.length === 0 ? (
+              <p className="py-8 text-center text-sm text-mutedbrown">
+                Belum ada data mutasi inventaris.
+              </p>
+            ) : (
+              <div className="divide-y divide-cream-dark">
+                {recentMovements.map((m) => {
+                  const isRaw = m.item_type === "raw_material";
+                  const itemName = isRaw ? (m.ingredients?.name || "Bahan Baku") : (m.products?.name || "Produk");
+                  const unit = isRaw ? (m.ingredients?.unit || "") : "pcs";
+                  const isPositive = m.quantity > 0;
+
+                  return (
+                    <div key={m.id} className="flex items-center justify-between py-3">
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded ${
+                            isRaw ? "bg-amber-100 text-amber-800" : "bg-chocolate/10 text-chocolate"
+                          }`}>
+                            {isRaw ? "Bahan" : "Produk"}
+                          </span>
+                          <p className="font-medium text-chocolate text-sm">{itemName}</p>
+                        </div>
+                        <p className="text-xs text-mutedbrown mt-0.5">
+                          {formatDate(m.created_at)} • {m.notes || m.movement_type}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <span className={`font-mono text-sm font-bold ${
+                          isPositive ? "text-emerald-700" : "text-rose-700"
+                        }`}>
+                          {isPositive ? `+${m.quantity}` : m.quantity} {unit}
+                        </span>
+                        <p className="text-[11px] text-mutedbrown capitalize">
+                          {m.movement_type}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Quick Summary: Order Website & Transaksi */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <div>
+              <CardTitle className="text-base">Pesanan Pelanggan Website</CardTitle>
+              <CardDescription>Pesanan e-commerce terintegrasi</CardDescription>
             </div>
             <Link href="/admin/sales">
               <Button variant="ghost" size="sm" className="text-caramel">
-                Lihat Semua <ChevronRight className="h-4 w-4" />
+                Lihat Pesanan <ChevronRight className="h-4 w-4" />
               </Button>
             </Link>
           </CardHeader>
           <CardContent>
             {recentOrders.length === 0 ? (
-              <p className="py-8 text-center text-sm text-mutedbrown">
-                Belum ada pesanan masuk.
+              <p className="py-6 text-center text-sm text-mutedbrown">
+                Belum ada pesanan customer.
               </p>
             ) : (
               <div className="divide-y divide-cream-dark">
-                {recentOrders.map((ord) => (
-                  <div key={ord.id} className="flex items-center justify-between py-3">
+                {recentOrders.slice(0, 4).map((ord) => (
+                  <div key={ord.id} className="flex items-center justify-between py-2.5">
                     <div>
-                      <p className="font-medium text-chocolate">{ord.order_number}</p>
+                      <p className="font-medium text-chocolate text-sm">{ord.order_number}</p>
                       <p className="text-xs text-mutedbrown">
                         {ord.customer_name} • {formatDate(ord.created_at)}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold text-chocolate">{formatIDR(ord.total)}</p>
+                      <p className="font-semibold text-chocolate text-sm">{formatIDR(ord.total)}</p>
                       <Badge className={STATUS_STYLES[ord.status] || "bg-gray-100 text-gray-800"}>
                         {humanizeStatus(ord.status)}
                       </Badge>
@@ -285,136 +359,35 @@ export function OverviewClient({
           </CardContent>
         </Card>
 
-        {/* Low Stock Alerts */}
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
             <div>
-              <CardTitle>Peringatan Stok Bahan</CardTitle>
-              <CardDescription>Bahan baku di bawah batas stok minimum</CardDescription>
-            </div>
-            <Link href="/admin/procurement">
-              <Button variant="ghost" size="sm" className="text-caramel">
-                Buat PO <ChevronRight className="h-4 w-4" />
-              </Button>
-            </Link>
-          </CardHeader>
-          <CardContent>
-            {lowStockMaterials.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-8 text-emerald-700">
-                <CheckCircle2 className="h-8 w-8 text-emerald-500" />
-                <p className="mt-2 text-sm font-medium">Stok bahan baku dalam kondisi aman</p>
-              </div>
-            ) : (
-              <div className="divide-y divide-cream-dark">
-                {lowStockMaterials.map((mat) => (
-                  <div key={mat.id} className="flex items-center justify-between py-3">
-                    <div>
-                      <p className="font-medium text-chocolate">{mat.name}</p>
-                      <p className="text-xs text-mutedbrown">
-                        Kategori: {mat.category || "Umum"}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-bold text-red-600">
-                        {mat.current_stock} {mat.unit}
-                      </p>
-                      <p className="text-xs text-mutedbrown">
-                        Min: {mat.min_stock} {mat.unit}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Production & Financial Activity */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Active Production */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>Rencana & Aktivitas Produksi</CardTitle>
-              <CardDescription>Batch produksi yang sedang direncanakan atau berjalan</CardDescription>
-            </div>
-            <Link href="/admin/production">
-              <Button variant="ghost" size="sm" className="text-caramel">
-                Kelola Produksi <ChevronRight className="h-4 w-4" />
-              </Button>
-            </Link>
-          </CardHeader>
-          <CardContent>
-            {activeProductions.length === 0 ? (
-              <p className="py-8 text-center text-sm text-mutedbrown">
-                Tidak ada batch produksi aktif saat ini.
-              </p>
-            ) : (
-              <div className="divide-y divide-cream-dark">
-                {activeProductions.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between py-3">
-                    <div>
-                      <p className="font-medium text-chocolate">{p.order_number}</p>
-                      <p className="text-xs text-mutedbrown">
-                        {p.products?.name || "Produk"} • Target: {p.planned_qty} pcs ({p.planned_batches} batch)
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <Badge className={STATUS_STYLES[p.status] || "bg-gray-100 text-gray-800"}>
-                        {humanizeStatus(p.status)}
-                      </Badge>
-                      <p className="mt-1 text-xs text-mutedbrown">
-                        Tgl: {p.scheduled_date ? formatDate(p.scheduled_date) : "-"}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Recent Transactions */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>Transaksi Keuangan Terkini</CardTitle>
-              <CardDescription>Catatan arus kas masuk dan keluar terbaru</CardDescription>
+              <CardTitle className="text-base">Ringkasan Arus Keuangan</CardTitle>
+              <CardDescription>Pencatatan pendapatan vs pengeluaran</CardDescription>
             </div>
             <Link href="/admin/finance">
               <Button variant="ghost" size="sm" className="text-caramel">
-                Lihat Keuangan <ChevronRight className="h-4 w-4" />
+                Detail Keuangan <ChevronRight className="h-4 w-4" />
               </Button>
             </Link>
           </CardHeader>
           <CardContent>
-            {recentTransactions.length === 0 ? (
-              <p className="py-8 text-center text-sm text-mutedbrown">
-                Belum ada transaksi keuangan.
-              </p>
-            ) : (
-              <div className="divide-y divide-cream-dark">
-                {recentTransactions.slice(0, 5).map((tx) => (
-                  <div key={tx.id} className="flex items-center justify-between py-3">
-                    <div>
-                      <p className="font-medium text-chocolate">{tx.category}</p>
-                      <p className="text-xs text-mutedbrown">
-                        {formatDate(tx.transaction_date)} • Sumber: {tx.source}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className={`font-semibold ${tx.transaction_type === "income" ? "text-emerald-700" : "text-red-700"}`}>
-                        {tx.transaction_type === "income" ? "+" : "-"} {formatIDR(tx.amount)}
-                      </p>
-                      <Badge className={tx.transaction_type === "income" ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}>
-                        {tx.transaction_type === "income" ? "Pemasukan" : "Pengeluaran"}
-                      </Badge>
-                    </div>
-                  </div>
-                ))}
+            <div className="grid grid-cols-2 gap-4 py-2">
+              <div className="rounded-lg bg-green-50/70 p-3 border border-green-200">
+                <p className="text-xs font-medium text-green-800">Total Pendapatan</p>
+                <p className="text-lg font-bold text-green-700 mt-1">{formatIDR(stats.totalRevenue)}</p>
               </div>
-            )}
+              <div className="rounded-lg bg-rose-50/70 p-3 border border-rose-200">
+                <p className="text-xs font-medium text-rose-800">Total Pengeluaran</p>
+                <p className="text-lg font-bold text-rose-700 mt-1">{formatIDR(stats.totalExpenses)}</p>
+              </div>
+            </div>
+            <div className="mt-2 flex items-center justify-between text-xs text-mutedbrown px-1">
+              <span>Estimasi Laba Bersih:</span>
+              <span className={`font-bold ${stats.netProfit >= 0 ? "text-emerald-700" : "text-rose-700"}`}>
+                {formatIDR(stats.netProfit)}
+              </span>
+            </div>
           </CardContent>
         </Card>
       </div>

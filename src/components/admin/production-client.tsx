@@ -18,10 +18,10 @@ import { calculateMaterialRequirements, batchesFromTargetOutput, expectedOutput 
 import { formatNumber, formatIDR, formatDate, humanizeStatus, STATUS_STYLES } from "@/lib/utils";
 import {
   Plus, Play, CheckCircle2, XCircle, Calculator, AlertTriangle, CheckCircle,
-  CalendarDays, Pencil,
+  CalendarDays, ShoppingBag, ArrowRight,
 } from "lucide-react";
 import type {
-  Product, Ingredient, Recipe, ProductionOrder, ProductionConsumption,
+  Product, Ingredient, Recipe, ProductionOrder,
 } from "@/types/database";
 
 type RecipeWithItems = Recipe & {
@@ -73,11 +73,6 @@ export function ProductionClient({
   const [scheduleDate, setScheduleDate] = React.useState("");
   const [scheduleNotes, setScheduleNotes] = React.useState("");
 
-  const ingredientMap = React.useMemo(
-    () => new Map(ingredients.map((i) => [i.id, i])),
-    [ingredients]
-  );
-
   const productRecipes = React.useMemo(
     () => recipes.filter((r) => r.product_id === plannerProductId),
     [recipes, plannerProductId]
@@ -125,15 +120,20 @@ export function ProductionClient({
       if (error) throw error;
       setOrders(data ?? []);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load production orders");
+      setError(e instanceof Error ? e.message : "Gagal memuat daftar produksi.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   const openPlanner = () => {
-    setPlannerProductId("");
-    setPlannerRecipeId("");
+    const firstActiveProduct = products.find((p) => p.is_active);
+    const prodId = firstActiveProduct?.id ?? "";
+    setPlannerProductId(prodId);
+
+    const activeRec = recipes.find((r) => r.product_id === prodId && r.is_active);
+    setPlannerRecipeId(activeRec?.id ?? "");
+
     setBatchesInput("1");
     setOutputInput("");
     setScheduledDate("");
@@ -143,11 +143,11 @@ export function ProductionClient({
 
   const handleCreateOrder = async (status: "draft" | "planned") => {
     if (!plannerProductId) {
-      toast("Please select a product.", "error");
+      toast("Pilih produk terlebih dahulu.", "error");
       return;
     }
     if (!plannerRecipeId) {
-      toast("Please select a recipe.", "error");
+      toast("Pilih resep terlebih dahulu.", "error");
       return;
     }
     setSaving(true);
@@ -163,57 +163,100 @@ export function ProductionClient({
     if (result.error) {
       toast(result.error, "error");
     } else {
-      toast(result.success ?? "Created.");
+      toast(result.success ?? "Rencana produksi berhasil dibuat.");
+      setPlannerOpen(false);
+      reload();
+    }
+  };
+
+  const handleCreateAndStart = async () => {
+    if (!plannerProductId) {
+      toast("Pilih produk terlebih dahulu.", "error");
+      return;
+    }
+    if (!plannerRecipeId) {
+      toast("Pilih resep terlebih dahulu.", "error");
+      return;
+    }
+    if (calculation && !calculation.allSufficient) {
+      toast("Stok bahan tidak mencukupi untuk langsung mulai. Silakan buat rencana atau pengadaan bahan terlebih dahulu.", "error");
+      return;
+    }
+    setSaving(true);
+    const result = await createProductionOrder({
+      product_id: plannerProductId,
+      recipe_id: plannerRecipeId,
+      planned_batches: effectiveBatches,
+      scheduled_date: scheduledDate || null,
+      notes: plannerNotes,
+      status: "planned",
+    });
+    if (result.error || !(result as any).orderId) {
+      setSaving(false);
+      toast(result.error || "Gagal membuat pesanan produksi.", "error");
+      return;
+    }
+    const startResult = await startProduction((result as any).orderId);
+    setSaving(false);
+    if (startResult.error) {
+      toast(startResult.error, "error");
+    } else {
+      toast("Produksi berhasil dimulai! Stok bahan baku telah otomatis dikurangi.", "success");
       setPlannerOpen(false);
       reload();
     }
   };
 
   const handleStart = async (order: ProductionOrder) => {
+    setSaving(true);
     const result = await startProduction(order.id);
+    setSaving(false);
     if (result.error) toast(result.error, "error");
     else {
-      toast(result.success ?? "Started.");
+      toast(result.success ?? "Produksi dimulai!");
       reload();
     }
   };
 
   const handleComplete = async () => {
     if (!completeTarget) return;
+    setSaving(true);
     const result = await completeProduction(completeTarget.id, Number(actualQty) || 0);
+    setSaving(false);
     setCompleteTarget(null);
     if (result.error) toast(result.error, "error");
     else {
-      toast(result.success ?? "Completed.");
+      toast(result.success ?? "Produksi selesai dan stok produk bertambah.");
       reload();
     }
   };
 
   const handleCancel = async () => {
     if (!cancelTarget) return;
+    setSaving(true);
     const result = await cancelProduction(cancelTarget.id);
+    setSaving(false);
     setCancelTarget(null);
     if (result.error) toast(result.error, "error");
     else {
-      toast(result.success ?? "Cancelled.");
+      toast(result.success ?? "Produksi dibatalkan.");
       reload();
     }
   };
 
   const handleSaveSchedule = async () => {
     if (!scheduleTarget) return;
+    setSaving(true);
     const result = await updateProductionSchedule(scheduleTarget.id, scheduleDate || null, scheduleNotes);
+    setSaving(false);
     setScheduleTarget(null);
     if (result.error) toast(result.error, "error");
     else {
-      toast(result.success ?? "Updated.");
+      toast(result.success ?? "Jadwal produksi diperbarui.");
       reload();
     }
   };
 
-  /**
-   * Create a Purchase Request from the calculator's shortages.
-   */
   const handleCreatePR = async () => {
     if (!calculation) return;
     const shortages = calculation.requirements
@@ -226,17 +269,19 @@ export function ProductionClient({
         unit: r.unit,
       }));
     if (!shortages.length) {
-      toast("There are no shortages — no purchase needed.", "info");
+      toast("Tidak ada kekurangan bahan — semua stok mencukupi.", "info");
       return;
     }
+    setSaving(true);
     const result = await createPurchaseRequest({
       production_order_id: createdOrderId,
-      notes: `Replenishment from material calculator (${formatNumber(effectiveBatches)} batches)`,
+      notes: `Pengadaan bahan dari kalkulator produksi (${formatNumber(effectiveBatches)} batch)`,
       items: shortages,
     });
+    setSaving(false);
     if (result.error) toast(result.error, "error");
     else {
-      toast(result.success ?? "Purchase request created.");
+      toast(result.success ?? "Pengadaan bahan berhasil dibuat.");
       setPrOpen(false);
     }
   };
@@ -246,23 +291,24 @@ export function ProductionClient({
   return (
     <div>
       <PageHeader
-        title="Production Planning"
-        description="Plan production, calculate material needs automatically, and track execution."
+        title="Produksi & Kalkulator Bahan"
+        description="Rencanakan target produksi brownies dan cookies. Sistem otomatis menghitung kebutuhan bahan baku, kekurangan stok, dan mengupdate inventaris saat produksi selesai."
         actions={
-          <Button onClick={openPlanner}>
-            <Calculator className="h-4 w-4" /> Plan Production
+          <Button onClick={openPlanner} className="bg-caramel hover:bg-caramel-dark text-white gap-1.5">
+            <Calculator className="h-4 w-4" /> Kalkulator & Buat Rencana
           </Button>
         }
       />
 
+      {/* Filter Status */}
       <div className="mb-4 max-w-xs">
         <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="">All statuses</option>
-          {["draft", "planned", "in_progress", "completed", "cancelled"].map((s) => (
-            <option key={s} value={s}>
-              {humanizeStatus(s)}
-            </option>
-          ))}
+          <option value="">Semua Status Produksi</option>
+          <option value="planned">Planned (Direncanakan)</option>
+          <option value="in_progress">In Progress (Sedang Berjalan)</option>
+          <option value="completed">Completed (Selesai)</option>
+          <option value="cancelled">Cancelled (Dibatalkan)</option>
+          <option value="draft">Draft</option>
         </Select>
       </div>
 
@@ -273,42 +319,53 @@ export function ProductionClient({
       ) : filteredOrders.length === 0 ? (
         <Card>
           <EmptyState
-            title="No production orders yet"
-            message="Use the planner to calculate material requirements for your next production run — for example, 2 loyangs of Fudge Brownies."
-            actionLabel="Plan Production"
+            title="Belum ada pesanan produksi"
+            message="Gunakan Kalkulator Produksi untuk menghitung kebutuhan bahan baku otomatis berdasarkan resep dan target batch."
+            actionLabel="Mulai Kalkulator Produksi"
             onAction={openPlanner}
-            icon={<Calculator className="h-8 w-8" />}
+            icon={<Calculator className="h-8 w-8 text-caramel" />}
           />
         </Card>
       ) : (
         <Table>
           <THead>
             <tr>
-              <TH>Order</TH>
-              <TH>Product</TH>
-              <TH>Plan</TH>
-              <TH>Actual</TH>
-              <TH>Schedule</TH>
+              <TH>No. Dokumen</TH>
+              <TH>Produk</TH>
+              <TH>Target Produksi</TH>
+              <TH>Hasil Nyata (Actual)</TH>
+              <TH>Jadwal</TH>
               <TH>Status</TH>
-              <TH className="text-right">Actions</TH>
+              <TH className="text-right">Aksi</TH>
             </tr>
           </THead>
           <TBody>
             {filteredOrders.map((o) => (
               <TR key={o.id}>
-                <TD className="font-medium">{o.order_number}</TD>
+                <TD className="font-mono font-medium text-chocolate">{o.order_number}</TD>
                 <TD>
-                  {o.products?.name ?? "-"}
-                  {o.products?.variant ? ` (${o.products.variant})` : ""}
+                  <p className="font-medium text-chocolate">{o.products?.name ?? "-"}</p>
                   {o.recipes?.name && (
-                    <p className="text-xs text-mutedbrown">{o.recipes.name}</p>
+                    <p className="text-xs text-mutedbrown">Resep: {o.recipes.name}</p>
                   )}
                 </TD>
                 <TD>
-                  {formatNumber(o.planned_batches)} batch × {formatNumber(o.recipes?.batch_output_qty ?? 0)} ={" "}
-                  {formatNumber(o.planned_qty)} pcs
+                  <span className="font-semibold text-chocolate">
+                    {formatNumber(o.planned_batches)} batch
+                  </span>{" "}
+                  <span className="text-mutedbrown text-xs">
+                    (Target: {formatNumber(o.planned_qty)} pcs)
+                  </span>
                 </TD>
-                <TD>{o.actual_qty != null ? `${formatNumber(o.actual_qty)} pcs` : "-"}</TD>
+                <TD>
+                  {o.actual_qty != null ? (
+                    <span className="font-bold text-emerald-700">
+                      {formatNumber(o.actual_qty)} pcs
+                    </span>
+                  ) : (
+                    <span className="text-mutedbrown text-xs italic">Belum selesai</span>
+                  )}
+                </TD>
                 <TD>{o.scheduled_date ? formatDate(o.scheduled_date) : "-"}</TD>
                 <TD>
                   <Badge className={STATUS_STYLES[o.status] ?? "bg-gray-100"}>
@@ -316,27 +373,30 @@ export function ProductionClient({
                   </Badge>
                 </TD>
                 <TD className="text-right">
-                  <div className="flex justify-end gap-1">
+                  <div className="flex justify-end gap-1.5">
                     {(o.status === "draft" || o.status === "planned") && (
                       <>
                         <Button
                           size="sm"
                           onClick={() => handleStart(o)}
-                          title="Start — consumes materials"
+                          disabled={saving}
+                          className="bg-emerald-700 hover:bg-emerald-800 text-white gap-1 text-xs"
+                          title="Mulai Produksi — Stok bahan baku akan otomatis dikurangi"
                         >
-                          <Play className="h-3.5 w-3.5" /> Start
+                          <Play className="h-3 w-3" /> Mulai
                         </Button>
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="icon"
-                          title="Edit schedule"
+                          title="Ubah Tanggal Jadwal"
+                          className="h-8 w-8 border-cream-dark hover:bg-cream"
                           onClick={() => {
                             setScheduleTarget(o);
                             setScheduleDate(o.scheduled_date ?? "");
                             setScheduleNotes(o.notes ?? "");
                           }}
                         >
-                          <CalendarDays className="h-4 w-4" />
+                          <CalendarDays className="h-3.5 w-3.5 text-mutedbrown" />
                         </Button>
                       </>
                     )}
@@ -347,18 +407,21 @@ export function ProductionClient({
                           setCompleteTarget(o);
                           setActualQty(String(o.planned_qty));
                         }}
+                        disabled={saving}
+                        className="bg-caramel hover:bg-caramel-dark text-white gap-1 text-xs"
                       >
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Complete
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Selesaikan
                       </Button>
                     )}
                     {o.status !== "completed" && o.status !== "cancelled" && (
                       <Button
                         variant="ghost"
                         size="icon"
-                        title="Cancel — reverses consumed materials"
+                        title="Batalkan Produksi"
+                        className="h-8 w-8 text-rose-500 hover:bg-rose-50 hover:text-rose-700"
                         onClick={() => setCancelTarget(o)}
                       >
-                        <XCircle className="h-4 w-4 text-red-500" />
+                        <XCircle className="h-4 w-4" />
                       </Button>
                     )}
                   </div>
@@ -373,61 +436,65 @@ export function ProductionClient({
       <Modal
         open={plannerOpen}
         onClose={() => setPlannerOpen(false)}
-        title="Plan Production — Automatic Material Calculator"
-        description="Select a product and set your target. The system reads the recipe (BOM), computes total ingredient needs, and compares them with current stock."
+        title="Kalkulator Kebutuhan Bahan & Perencanaan Produksi"
+        description="Pilih produk dan tentukan target produksi. Sistem akan membaca resep, menghitung total kebutuhan bahan, membandingkannya dengan stok saat ini, dan menampilkan kekurangan bahan."
         size="xl"
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Product" required>
+          <Field label="Pilih Produk" required>
             <Select
               value={plannerProductId}
               onChange={(e) => {
-                setPlannerProductId(e.target.value);
+                const pId = e.target.value;
+                setPlannerProductId(pId);
                 const active = recipes.find(
-                  (r) => r.product_id === e.target.value && r.is_active
+                  (r) => r.product_id === pId && r.is_active
                 );
                 setPlannerRecipeId(active?.id ?? "");
               }}
             >
-              <option value="">Select product...</option>
+              <option value="">Pilih produk...</option>
               {products
                 .filter((p) => p.is_active)
                 .map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
-                    {p.variant ? ` (${p.variant})` : ""}
+                    {p.variant ? ` (${p.variant})` : ""} (Stok Jadi: {p.stock_qty || 0} pcs)
                   </option>
                 ))}
             </Select>
           </Field>
-          <Field label="Recipe (BOM)" required>
+
+          <Field label="Resep Terkait" required hint={selectedRecipe ? `1 batch = ${selectedRecipe.batch_output_qty} pcs` : undefined}>
             <Select
               value={plannerRecipeId}
               onChange={(e) => setPlannerRecipeId(e.target.value)}
               disabled={!plannerProductId}
             >
-              <option value="">Select recipe...</option>
+              <option value="">Pilih resep...</option>
               {productRecipes.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.name} {r.is_active ? "(active)" : ""} — {formatNumber(r.batch_output_qty)} pcs/batch
+                  {r.name} {r.is_active ? "(Resep Aktif)" : ""} — {formatNumber(r.batch_output_qty)} pcs/batch
                 </option>
               ))}
             </Select>
           </Field>
-          <Field label="Target input mode">
+
+          <Field label="Metode Input Target">
             <Select
               value={inputMode}
               onChange={(e) => setInputMode(e.target.value as "batches" | "output")}
             >
-              <option value="batches">By number of batches (loyang)</option>
-              <option value="output">By target output (pcs)</option>
+              <option value="batches">Berdasarkan Jumlah Batch (Loyang)</option>
+              <option value="output">Berdasarkan Target Jumlah Produk Jadi (pcs)</option>
             </Select>
           </Field>
+
           {inputMode === "batches" ? (
-            <Field label="Number of Batches" required>
+            <Field label="Jumlah Batch (Loyang)" required hint="Contoh: 1, 2, atau 4 loyang">
               <Input
                 type="number"
-                min="0"
+                min="0.1"
                 step="0.5"
                 value={batchesInput}
                 onChange={(e) => setBatchesInput(e.target.value)}
@@ -435,84 +502,103 @@ export function ProductionClient({
             </Field>
           ) : (
             <Field
-              label="Target Output (pcs)"
+              label="Target Output Produk Jadi (pcs)"
               required
               hint={
                 selectedRecipe
-                  ? `1 batch = ${formatNumber(selectedRecipe.batch_output_qty)} pcs → ${formatNumber(effectiveBatches)} batch(es) needed`
+                  ? `1 batch = ${formatNumber(selectedRecipe.batch_output_qty)} pcs → Membutuhkan ${formatNumber(effectiveBatches)} batch`
                   : undefined
               }
             >
               <Input
                 type="number"
-                min="0"
+                min="1"
                 value={outputInput}
                 onChange={(e) => setOutputInput(e.target.value)}
+                placeholder="Contoh: 24 pcs"
               />
             </Field>
           )}
-          <Field label="Scheduled Date">
+
+          <Field label="Tanggal Rencana Produksi (Opsional)">
             <Input
               type="date"
               value={scheduledDate}
               onChange={(e) => setScheduledDate(e.target.value)}
             />
           </Field>
-          <Field label="Notes">
-            <Input value={plannerNotes} onChange={(e) => setPlannerNotes(e.target.value)} />
+
+          <Field label="Catatan Tambahan (Opsional)">
+            <Input value={plannerNotes} onChange={(e) => setPlannerNotes(e.target.value)} placeholder="Misal: untuk pesanan catering wisuda" />
           </Field>
         </div>
 
         {/* Calculator result */}
         {selectedRecipe && effectiveBatches > 0 && calculation && (
-          <div className="mt-6 rounded-xl border border-caramel/30 bg-cream/60 p-4">
+          <div className="mt-6 rounded-xl border border-caramel/30 bg-cream/50 p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h4 className="font-display font-semibold text-chocolate">
-                Material Requirements — {formatNumber(effectiveBatches)} batch(es), ≈{" "}
-                {formatNumber(expectedOutput(effectiveBatches, Number(selectedRecipe.batch_output_qty)))} pcs
-              </h4>
+              <div>
+                <h4 className="font-display font-semibold text-chocolate text-base">
+                  Hasil Perhitungan Kebutuhan Bahan Baku
+                </h4>
+                <p className="text-xs text-mutedbrown mt-0.5">
+                  Target: {formatNumber(effectiveBatches)} batch ({formatNumber(expectedOutput(effectiveBatches, Number(selectedRecipe.batch_output_qty)))} pcs produk)
+                </p>
+              </div>
+
               {calculation.allSufficient ? (
-                <Badge className="bg-green-100 text-green-800">
-                  <CheckCircle className="mr-1 h-3 w-3" /> All materials sufficient
+                <Badge className="bg-emerald-100 text-emerald-800 text-xs py-1 px-2.5">
+                  <CheckCircle className="mr-1.5 h-3.5 w-3.5 fill-emerald-600 text-white" /> Semua Bahan Baku Mencukupi
                 </Badge>
               ) : (
-                <Badge className="bg-yellow-100 text-yellow-800">
-                  <AlertTriangle className="mr-1 h-3 w-3" />
-                  {calculation.requirements.filter((r) => r.mustPurchase).length} material(s) must be purchased
+                <Badge className="bg-rose-100 text-rose-800 text-xs py-1 px-2.5">
+                  <AlertTriangle className="mr-1.5 h-3.5 w-3.5 text-rose-600" />
+                  {calculation.requirements.filter((r) => r.mustPurchase).length} Bahan Baku Kurang
                 </Badge>
               )}
             </div>
-            <div className="overflow-x-auto rounded-lg border border-caramel/20 bg-white">
+
+            <div className="overflow-x-auto rounded-lg border border-cream-dark bg-white shadow-sm">
               <table className="w-full text-sm">
-                <thead className="bg-cream/70 text-xs uppercase text-mutedbrown">
+                <thead className="bg-cream/80 text-xs uppercase tracking-wider text-mutedbrown border-b border-cream-dark">
                   <tr>
-                    <th className="px-3 py-2 text-left">Ingredient</th>
-                    <th className="px-3 py-2 text-right">Required</th>
-                    <th className="px-3 py-2 text-right">In Stock</th>
-                    <th className="px-3 py-2 text-right">Must Buy</th>
-                    <th className="px-3 py-2 text-left">Status</th>
+                    <th className="px-3.5 py-2.5 text-left font-semibold">Nama Bahan Baku</th>
+                    <th className="px-3.5 py-2.5 text-right font-semibold">Total Kebutuhan</th>
+                    <th className="px-3.5 py-2.5 text-right font-semibold">Stok Tersedia</th>
+                    <th className="px-3.5 py-2.5 text-right font-semibold">Kekurangan Bahan</th>
+                    <th className="px-3.5 py-2.5 text-left font-semibold">Status Ketersediaan</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-cream-dark">
                   {calculation.requirements.map((r) => (
-                    <tr key={r.ingredientId}>
-                      <td className="px-3 py-2">{r.name}</td>
-                      <td className="px-3 py-2 text-right">
+                    <tr key={r.ingredientId} className={r.mustPurchase ? "bg-rose-50/40" : ""}>
+                      <td className="px-3.5 py-2.5 font-medium text-chocolate">{r.name}</td>
+                      <td className="px-3.5 py-2.5 text-right font-mono font-semibold text-chocolate">
                         {formatNumber(r.totalRequired, 4)} {r.unit}
                       </td>
-                      <td className="px-3 py-2 text-right">
+                      <td className="px-3.5 py-2.5 text-right font-mono">
                         {formatNumber(r.currentStock)} {r.unit}
                       </td>
-                      <td className="px-3 py-2 text-right font-medium">
-                        {r.mustPurchase ? `${formatNumber(r.shortage, 4)} ${r.unit}` : "0"}
-                      </td>
-                      <td className="px-3 py-2">
+                      <td className="px-3.5 py-2.5 text-right font-mono font-bold">
                         {r.mustPurchase ? (
-                          <span className="text-red-600">Insufficient</span>
-                        ) : r.willBeLowAfterProduction ? (
-                          <span className="text-yellow-600">OK, but will be low after production</span>
+                          <span className="text-rose-700">-{formatNumber(r.shortage, 4)} {r.unit}</span>
                         ) : (
-                          <span className="text-green-700">Sufficient</span>
+                          <span className="text-emerald-700">0</span>
+                        )}
+                      </td>
+                      <td className="px-3.5 py-2.5">
+                        {r.mustPurchase ? (
+                          <span className="inline-flex items-center text-xs font-semibold text-rose-700">
+                            <XCircle className="h-3.5 w-3.5 mr-1" /> Kurang (Perlu Beli)
+                          </span>
+                        ) : r.willBeLowAfterProduction ? (
+                          <span className="inline-flex items-center text-xs font-medium text-amber-700">
+                            <AlertTriangle className="h-3.5 w-3.5 mr-1" /> Cukup, tapi sisa menipis
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center text-xs font-medium text-emerald-700">
+                            <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Cukup
+                          </span>
                         )}
                       </td>
                     </tr>
@@ -520,45 +606,56 @@ export function ProductionClient({
                 </tbody>
               </table>
             </div>
+
             {!calculation.allSufficient && (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm text-mutedbrown">
-                  Estimated purchase cost for shortages:{" "}
-                  <strong className="text-charcoal">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 p-3 bg-rose-50/80 rounded-lg border border-rose-200">
+                <p className="text-xs text-rose-900">
+                  Estimasi Biaya Pembelian Bahan yang Kurang:{" "}
+                  <strong className="text-sm font-bold text-rose-800">
                     {formatIDR(calculation.totalEstimatedPurchaseCost)}
-                  </strong>{" "}
-                  (based on each ingredient&apos;s recorded purchase price)
+                  </strong>
                 </p>
                 <Button
-                  variant="accent"
+                  variant="outline"
                   size="sm"
+                  className="border-rose-300 text-rose-800 hover:bg-rose-100 text-xs gap-1"
                   onClick={() => {
                     setCreatedOrderId(null);
                     setPrOpen(true);
                   }}
                 >
-                  <Plus className="h-3.5 w-3.5" /> Create Purchase Request
+                  <ShoppingBag className="h-3.5 w-3.5" /> Buat Pengadaan Bahan Kurang
                 </Button>
               </div>
             )}
           </div>
         )}
 
-        {selectedRecipe && effectiveBatches <= 0 && (
-          <p className="mt-4 rounded-lg bg-yellow-50 p-3 text-sm text-yellow-800">
-            Enter a valid number of batches or target output to see the material calculation.
-          </p>
-        )}
-
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
           <Button variant="outline" onClick={() => setPlannerOpen(false)}>
-            Cancel
+            Batal
           </Button>
-          <Button variant="secondary" onClick={() => handleCreateOrder("draft")} disabled={saving}>
-            Save as Draft
+          <Button
+            variant="secondary"
+            onClick={() => handleCreateOrder("draft")}
+            disabled={saving || !plannerProductId || !plannerRecipeId}
+          >
+            Simpan Draft
           </Button>
-          <Button onClick={() => handleCreateOrder("planned")} disabled={saving}>
-            {saving ? "Saving..." : "Plan Production"}
+          <Button
+            variant="outline"
+            className="border-caramel text-chocolate hover:bg-cream"
+            onClick={() => handleCreateOrder("planned")}
+            disabled={saving || !plannerProductId || !plannerRecipeId}
+          >
+            Jadwalkan Produksi
+          </Button>
+          <Button
+            onClick={handleCreateAndStart}
+            disabled={saving || !plannerProductId || !plannerRecipeId || (calculation ? !calculation.allSufficient : false)}
+            className="bg-emerald-700 hover:bg-emerald-800 text-white gap-1"
+          >
+            <Play className="h-4 w-4" /> Mulai Produksi Sekarang
           </Button>
         </div>
       </Modal>
@@ -567,28 +664,33 @@ export function ProductionClient({
       <Modal
         open={prOpen}
         onClose={() => setPrOpen(false)}
-        title="Create Purchase Request"
-        description="Only the shortage quantities are included."
+        title="Buat Pengadaan Bahan Baku"
+        description="Daftar kekurangan bahan baku dari hasil kalkulator produksi:"
       >
         {calculation && (
-          <div className="mb-4 space-y-1 rounded-lg bg-cream p-3 text-sm">
+          <div className="mb-4 space-y-1 rounded-lg bg-cream/70 p-3 text-sm border border-cream-dark">
             {calculation.requirements
               .filter((r) => r.mustPurchase)
               .map((r) => (
-                <p key={r.ingredientId}>
-                  <strong>{r.name}</strong>: buy {formatNumber(r.shortage, 4)} {r.unit}
+                <p key={r.ingredientId} className="flex justify-between">
+                  <span className="font-medium text-chocolate">{r.name}</span>
+                  <span className="font-mono text-rose-700 font-semibold">
+                    Beli {formatNumber(r.shortage, 4)} {r.unit}
+                  </span>
                 </p>
               ))}
           </div>
         )}
-        <Field label="Notes">
-          <Input value={prNotes} onChange={(e) => setPrNotes(e.target.value)} />
+        <Field label="Catatan Pengadaan">
+          <Input value={prNotes} onChange={(e) => setPrNotes(e.target.value)} placeholder="Contoh: Belanja bahan di toko bahan kue langganan" />
         </Field>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="outline" onClick={() => setPrOpen(false)}>
-            Cancel
+            Batal
           </Button>
-          <Button onClick={handleCreatePR}>Create Request</Button>
+          <Button onClick={handleCreatePR} disabled={saving} className="bg-caramel hover:bg-caramel-dark text-white">
+            {saving ? "Membuat..." : "Buat Pengadaan"}
+          </Button>
         </div>
       </Modal>
 
@@ -596,24 +698,25 @@ export function ProductionClient({
       <Modal
         open={!!completeTarget}
         onClose={() => setCompleteTarget(null)}
-        title="Complete Production"
-        description="Enter the ACTUAL output. It will be added to finished-goods stock exactly once."
+        title="Selesaikan Batch Produksi"
+        description="Masukkan jumlah produk jadi nyata yang benar-benar berhasil dipanggang. Jumlah ini akan otomatis ditambahkan ke Stok Produk Jadi."
       >
-        <Field label="Actual Output (pcs)" required>
+        <Field label="Jumlah Produk Jadi Nyata (pcs)" required hint="Contoh: Jika 1 loyang dipotong 16 pcs, masukkan 16">
           <Input
             type="number"
-            min="0"
+            min="1"
             step="1"
             value={actualQty}
             onChange={(e) => setActualQty(e.target.value)}
+            className="font-mono text-lg font-bold text-chocolate"
           />
         </Field>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="outline" onClick={() => setCompleteTarget(null)}>
-            Cancel
+            Batal
           </Button>
-          <Button onClick={handleComplete}>
-            <CheckCircle2 className="h-4 w-4" /> Complete Production
+          <Button onClick={handleComplete} disabled={saving} className="bg-emerald-700 hover:bg-emerald-800 text-white gap-1.5">
+            <CheckCircle2 className="h-4 w-4" /> {saving ? "Menyimpan..." : "Konfirmasi & Tambah ke Stok Jadi"}
           </Button>
         </div>
       </Modal>
@@ -622,17 +725,17 @@ export function ProductionClient({
       <Modal
         open={!!scheduleTarget}
         onClose={() => setScheduleTarget(null)}
-        title="Edit Production Schedule"
+        title="Ubah Jadwal Produksi"
       >
         <div className="space-y-4">
-          <Field label="Scheduled Date">
+          <Field label="Tanggal Jadwal">
             <Input
               type="date"
               value={scheduleDate}
               onChange={(e) => setScheduleDate(e.target.value)}
             />
           </Field>
-          <Field label="Notes">
+          <Field label="Catatan Jadwal">
             <Textarea
               value={scheduleNotes}
               onChange={(e) => setScheduleNotes(e.target.value)}
@@ -641,21 +744,23 @@ export function ProductionClient({
         </div>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="outline" onClick={() => setScheduleTarget(null)}>
-            Cancel
+            Batal
           </Button>
-          <Button onClick={handleSaveSchedule}>Save</Button>
+          <Button onClick={handleSaveSchedule} disabled={saving} className="bg-caramel hover:bg-caramel-dark text-white">
+            {saving ? "Menyimpan..." : "Simpan Jadwal"}
+          </Button>
         </div>
       </Modal>
 
       <ConfirmDialog
         open={!!cancelTarget}
-        title="Cancel production order?"
+        title="Batalkan Pesanan Produksi?"
         message={
           cancelTarget?.materials_consumed
-            ? `Materials were already consumed for ${cancelTarget?.order_number}. Cancelling will automatically return them to stock (recorded in movement history).`
-            : `Cancel ${cancelTarget?.order_number}? No stock was consumed yet.`
+            ? `Bahan baku untuk ${cancelTarget?.order_number} sudah sempat terpakai. Pembatalan akan otomatis mengembalikan seluruh bahan ke stok inventaris secara akurat.`
+            : `Batalkan ${cancelTarget?.order_number}? Belum ada stok bahan yang terpakai.`
         }
-        confirmLabel="Cancel Production"
+        confirmLabel="Batalkan Produksi"
         onConfirm={handleCancel}
         onCancel={() => setCancelTarget(null)}
       />

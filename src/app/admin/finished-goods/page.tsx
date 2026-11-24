@@ -1,0 +1,26 @@
+import { createClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/auth";
+import { FinishedGoodsClient } from "@/components/admin/finished-goods-client";
+import type { Product } from "@/types/database";
+
+export const metadata = { title: "Stok Produk Jadi - Nomibites Admin" };
+export const dynamic = "force-dynamic";
+
+export default async function AdminFinishedGoodsPage() {
+  await requireAdmin();
+  const supabase = createClient();
+
+  const [productsRes, consignmentRes, ordersRes] = await Promise.all([
+    supabase.from("products").select("*, product_categories(name)").order("name"),
+    supabase.from("consignment_items").select("product_id, deposited_qty, sold_qty, remaining_qty"),
+    supabase.from("order_items").select("product_id, quantity"),
+  ]);
+
+  return (
+    <FinishedGoodsClient
+      initialProducts={(productsRes.data as Product[]) ?? []}
+      consignmentItems={(consignmentRes.data as any[]) ?? []}
+      orderItems={(ordersRes.data as any[]) ?? []}
+    />
+  );
+}

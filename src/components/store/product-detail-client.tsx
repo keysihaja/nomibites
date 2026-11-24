@@ -30,16 +30,27 @@ export function ProductDetailClient({ product, reviews }: ProductDetailProps) {
   const { toast } = useToast();
   const [qty, setQty] = React.useState(1);
 
-  const canOrder = product.is_available && product.selling_price > 0;
+  const stock = product.stock_qty ?? 0;
+  const isOutOfStock = !product.is_available || (product.stock_qty !== null && stock <= 0);
+  const canOrder = !isOutOfStock && product.selling_price > 0;
 
   const handleAddToCart = () => {
     if (!canOrder) return;
+    if (stock <= 0) {
+      toast({
+        title: "Stok Habis",
+        description: "Maaf, stok produk ini sedang habis.",
+        variant: "error",
+      });
+      return;
+    }
     addItem({
       productId: product.id,
       name: product.name,
       variant: product.variant,
       price: product.selling_price,
       quantity: qty,
+      maxStock: stock,
     });
     toast({
       title: "Berhasil ditambahkan!",
@@ -97,13 +108,17 @@ export function ProductDetailClient({ product, reviews }: ProductDetailProps) {
               <span className="font-display text-3xl font-bold text-chocolate">
                 {product.selling_price > 0 ? formatIDR(product.selling_price) : "Harga Sedang Dihitung"}
               </span>
-              {product.is_available ? (
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                  Tersedia untuk dipesan
+              {isOutOfStock ? (
+                <span className="rounded-full bg-rose-100 border border-rose-200 px-3 py-0.5 text-xs font-bold text-rose-800">
+                  Stok Habis
+                </span>
+              ) : stock <= 5 ? (
+                <span className="rounded-full bg-amber-100 border border-amber-200 px-3 py-0.5 text-xs font-semibold text-amber-800">
+                  Sisa {stock} pcs lagi
                 </span>
               ) : (
-                <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">
-                  Sedang tidak tersedia
+                <span className="rounded-full bg-emerald-100 border border-emerald-200 px-3 py-0.5 text-xs font-semibold text-emerald-800">
+                  Stok Tersedia ({stock} pcs)
                 </span>
               )}
             </div>
@@ -130,15 +145,16 @@ export function ProductDetailClient({ product, reviews }: ProductDetailProps) {
               <div className="flex items-center rounded-lg border border-caramel/30 bg-cream/30 p-1">
                 <button
                   onClick={() => setQty(Math.max(1, qty - 1))}
-                  className="rounded p-1 text-chocolate hover:bg-cream transition"
-                  disabled={qty <= 1}
+                  className="rounded p-1 text-chocolate hover:bg-cream transition disabled:opacity-40"
+                  disabled={qty <= 1 || isOutOfStock}
                 >
                   <Minus className="h-4 w-4" />
                 </button>
-                <span className="w-12 text-center text-sm font-bold text-chocolate">{qty}</span>
+                <span className="w-12 text-center text-sm font-bold text-chocolate">{isOutOfStock ? 0 : qty}</span>
                 <button
-                  onClick={() => setQty(qty + 1)}
-                  className="rounded p-1 text-chocolate hover:bg-cream transition"
+                  onClick={() => setQty(Math.min(stock > 0 ? stock : 1, qty + 1))}
+                  className="rounded p-1 text-chocolate hover:bg-cream transition disabled:opacity-40"
+                  disabled={qty >= stock || isOutOfStock}
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -148,18 +164,18 @@ export function ProductDetailClient({ product, reviews }: ProductDetailProps) {
             <div className="flex items-center justify-between border-t border-cream-dark pt-3">
               <span className="text-xs text-mutedbrown">Total:</span>
               <span className="font-display text-xl font-bold text-chocolate">
-                {product.selling_price > 0 ? formatIDR(product.selling_price * qty) : "-"}
+                {product.selling_price > 0 && !isOutOfStock ? formatIDR(product.selling_price * qty) : "-"}
               </span>
             </div>
 
             <Button
               size="lg"
-              className="w-full gap-2"
+              className={`w-full gap-2 ${isOutOfStock ? "bg-mutedbrown/20 text-mutedbrown cursor-not-allowed hover:bg-mutedbrown/20" : ""}`}
               disabled={!canOrder}
               onClick={handleAddToCart}
             >
               <ShoppingCart className="h-5 w-5" />
-              {canOrder ? "Tambahkan ke Keranjang" : "Belum Dapat Dipesan"}
+              {isOutOfStock ? "Stok Produk Habis" : canOrder ? "Tambahkan ke Keranjang" : "Belum Dapat Dipesan"}
             </Button>
           </div>
         </div>

@@ -111,12 +111,24 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
   for (const item of input.items) {
     const p = productMap.get(item.product_id);
     if (!p || !p.is_active || !p.is_available) {
-      return { error: "One of the products is no longer available." };
+      return { error: "Salah satu produk tidak tersedia lagi." };
     }
-    if (item.quantity <= 0) return { error: "Quantities must be positive." };
+    if (item.quantity <= 0) return { error: "Jumlah pesanan harus lebih dari 0." };
     if (p.selling_price <= 0) {
-      return { error: `${p.name} does not have a price set yet — please order another product.` };
+      return { error: `Harga untuk "${p.name}" belum ditentukan — silakan pilih produk lainnya.` };
     }
+    
+    // Validasi stok produk jadi
+    const availableStock = Number(p.stock_qty ?? 0);
+    if (availableStock <= 0) {
+      return { error: `Stok produk "${p.name}" saat ini habis. Silakan pilih varian lain.` };
+    }
+    if (item.quantity > availableStock) {
+      return {
+        error: `Stok produk "${p.name}" tidak mencukupi (Tersedia: ${availableStock} pcs, dipesan: ${item.quantity} pcs).`,
+      };
+    }
+
     subtotal += p.selling_price * item.quantity;
     lines.push({
       product_id: p.id,

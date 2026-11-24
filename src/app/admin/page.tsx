@@ -1,9 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { OverviewClient } from "@/components/admin/overview-client";
-import type { Order, ProductionOrder, FinancialTransaction, Ingredient, Product } from "@/types/database";
+import type { Order, ProductionOrder, FinancialTransaction, Ingredient, Product, InventoryMovement } from "@/types/database";
 
-export const metadata = { title: "Admin Overview" };
+export const metadata = { title: "Dashboard - Nomibites Admin" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminOverviewPage() {
@@ -17,12 +17,14 @@ export default async function AdminOverviewPage() {
     ordersRes,
     productionsRes,
     transactionsRes,
+    movementsRes,
   ] = await Promise.all([
-    supabase.from("products").select("id, is_active, stock_qty, min_stock"),
+    supabase.from("products").select("id, name, is_active, stock_qty, min_stock"),
     supabase.from("ingredients").select("*").order("name"),
     supabase.from("orders").select("*, profiles(full_name, phone)").order("created_at", { ascending: false }),
     supabase.from("production_orders").select("*, products(name, variant)").order("created_at", { ascending: false }),
     supabase.from("financial_transactions").select("*").order("transaction_date", { ascending: false }).limit(20),
+    supabase.from("inventory_movements").select("*, ingredients(name, unit), products(name, variant)").order("created_at", { ascending: false }).limit(8),
   ]);
 
   const products = (productsRes.data as Product[]) ?? [];
@@ -30,6 +32,7 @@ export default async function AdminOverviewPage() {
   const orders = (ordersRes.data as (Order & { profiles: { full_name: string; phone: string | null } | null })[]) ?? [];
   const productions = (productionsRes.data as (ProductionOrder & { products: { name: string; variant: string | null } | null })[]) ?? [];
   const transactions = (transactionsRes.data as FinancialTransaction[]) ?? [];
+  const movements = (movementsRes.data as any[]) ?? [];
 
   // Calculate real finance figures
   const totalRevenue = transactions
@@ -50,6 +53,10 @@ export default async function AdminOverviewPage() {
     (p) => p.status === "in_progress" || p.status === "planned"
   );
 
+  const totalFinishedGoodsStock = products
+    .filter((p) => p.is_active)
+    .reduce((sum, p) => sum + Number(p.stock_qty || 0), 0);
+
   // Group transactions for trend chart
   const trendMap = new Map<string, { income: number; expense: number }>();
   for (const t of transactions) {
@@ -66,7 +73,7 @@ export default async function AdminOverviewPage() {
   const financialTrend = Array.from(trendMap.entries())
     .map(([date, vals]) => ({ date, ...vals }))
     .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(-7); // Last 7 days with activity
+    .slice(-7);
 
   return (
     <OverviewClient
@@ -77,11 +84,14 @@ export default async function AdminOverviewPage() {
         totalOrders: orders.length,
         totalProducts: products.filter((p) => p.is_active).length,
         totalRawMaterials: ingredients.filter((i) => i.is_active).length,
+        totalFinishedGoodsStock,
         lowStockCount: lowStockMaterials.length,
         totalProductions: productions.length,
       }}
       recentOrders={orders.slice(0, 5)}
       recentTransactions={transactions}
+      recentProductions={productions.slice(0, 5)}
+      recentMovements={movements}
       activeProductions={activeProductions}
       lowStockMaterials={lowStockMaterials}
       financialTrend={financialTrend}

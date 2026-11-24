@@ -60,22 +60,29 @@ export function CartClient() {
 
               <div className="flex items-center justify-between sm:justify-end gap-6 border-t sm:border-t-0 pt-2 sm:pt-0">
                 {/* Quantity */}
-                <div className="flex items-center rounded-lg border border-caramel/30 bg-cream/40 p-1">
-                  <button
-                    onClick={() => updateQuantity(item.productId, item.quantity - 1)}
-                    className="rounded p-1 text-chocolate hover:bg-cream transition"
-                  >
-                    <Minus className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="w-8 text-center text-xs font-bold text-chocolate">
-                    {item.quantity}
-                  </span>
-                  <button
-                    onClick={() => updateQuantity(item.productId, item.quantity + 1)}
-                    className="rounded p-1 text-chocolate hover:bg-cream transition"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                  </button>
+                <div className="flex flex-col items-center sm:items-end gap-1">
+                  <div className="flex items-center rounded-lg border border-caramel/30 bg-cream/40 p-1">
+                    <button
+                      onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                      className="rounded p-1 text-chocolate hover:bg-cream transition"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="w-8 text-center text-xs font-bold text-chocolate">
+                      {item.quantity}
+                    </span>
+                    <button
+                      onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                      disabled={item.maxStock !== undefined && item.maxStock !== null && item.quantity >= item.maxStock}
+                      className="rounded p-1 text-chocolate hover:bg-cream transition disabled:opacity-40"
+                      title={item.maxStock && item.quantity >= item.maxStock ? "Mencapai batas stok tersedia" : undefined}
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  {item.maxStock !== undefined && item.maxStock !== null && item.quantity >= item.maxStock && (
+                    <span className="text-[10px] text-amber-700 font-medium">Maks. {item.maxStock} pcs</span>
+                  )}
                 </div>
 
                 {/* Subtotal line */}

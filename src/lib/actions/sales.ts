@@ -16,7 +16,12 @@ export async function confirmOrder(orderId: string): Promise<ActionResult> {
   if (error) return { error: error.message };
   revalidatePath("/admin/sales");
   revalidatePath("/admin/inventory");
-  return { success: "Order confirmed — stock deducted." };
+  revalidatePath("/admin/finished-goods");
+  revalidatePath("/admin/movements");
+  revalidatePath("/admin");
+  revalidatePath("/catalog");
+  revalidatePath("/");
+  return { success: "Pesanan dikonfirmasi — stok produk jadi otomatis dikurangi dan dicatat dalam riwayat mutasi." };
 }
 
 /**
@@ -59,7 +64,11 @@ export async function cancelOrder(orderId: string): Promise<ActionResult> {
   if (error) return { error: error.message };
   revalidatePath("/admin/sales");
   revalidatePath("/admin/inventory");
-  return { success: "Order cancelled. Reserved stock (if any) was released." };
+  revalidatePath("/admin/finished-goods");
+  revalidatePath("/admin/movements");
+  revalidatePath("/admin");
+  revalidatePath("/catalog");
+  return { success: "Pesanan dibatalkan — stok produk jadi dikembalikan ke inventaris." };
 }
 
 export async function refundOrder(orderId: string): Promise<ActionResult> {

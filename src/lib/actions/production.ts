@@ -14,9 +14,13 @@ export interface ProductionOrderInput {
   status: "draft" | "planned";
 }
 
+export interface ProductionOrderResult extends ActionResult {
+  orderId?: string;
+}
+
 export async function createProductionOrder(
   input: ProductionOrderInput
-): Promise<ActionResult> {
+): Promise<ProductionOrderResult> {
   await requireAdmin();
 
   if (!input.product_id) return { error: "Please select a product." };
@@ -47,21 +51,26 @@ export async function createProductionOrder(
     return { error: "Could not generate an order number." };
   }
 
-  const { error } = await supabase.from("production_orders").insert({
-    order_number: number,
-    product_id: input.product_id,
-    recipe_id: input.recipe_id,
-    planned_batches: input.planned_batches,
-    planned_qty: recipe.batch_output_qty * input.planned_batches,
-    status: input.status,
-    scheduled_date: input.scheduled_date || null,
-    notes: input.notes.trim() || null,
-  });
+  const { data: inserted, error } = await supabase
+    .from("production_orders")
+    .insert({
+      order_number: number,
+      product_id: input.product_id,
+      recipe_id: input.recipe_id,
+      planned_batches: input.planned_batches,
+      planned_qty: recipe.batch_output_qty * input.planned_batches,
+      status: input.status,
+      scheduled_date: input.scheduled_date || null,
+      notes: input.notes.trim() || null,
+    })
+    .select("id")
+    .single();
 
   if (error) return { error: error.message };
 
   revalidatePath("/admin/production");
-  return { success: `Production order ${number} created.` };
+  revalidatePath("/admin");
+  return { success: `Pesanan produksi ${number} berhasil dibuat.`, orderId: inserted?.id };
 }
 
 /**
@@ -75,7 +84,9 @@ export async function startProduction(orderId: string): Promise<ActionResult> {
   if (error) return { error: error.message };
   revalidatePath("/admin/production");
   revalidatePath("/admin/inventory");
-  return { success: "Production started — materials consumed and recorded." };
+  revalidatePath("/admin/movements");
+  revalidatePath("/admin");
+  return { success: "Produksi dimulai — bahan baku otomatis dikurangi dan dicatat dalam mutasi." };
 }
 
 /**
@@ -87,7 +98,7 @@ export async function completeProduction(
 ): Promise<ActionResult> {
   await requireAdmin();
   if (!actualQty || actualQty <= 0) {
-    return { error: "Actual output must be greater than 0." };
+    return { error: "Jumlah produk jadi nyata harus lebih dari 0." };
   }
   const supabase = createClient();
   const { error } = await supabase.rpc("complete_production", {
@@ -97,7 +108,12 @@ export async function completeProduction(
   if (error) return { error: error.message };
   revalidatePath("/admin/production");
   revalidatePath("/admin/inventory");
-  return { success: "Production completed — finished-goods stock updated." };
+  revalidatePath("/admin/finished-goods");
+  revalidatePath("/admin/movements");
+  revalidatePath("/admin");
+  revalidatePath("/catalog");
+  revalidatePath("/");
+  return { success: "Produksi selesai — stok produk jadi berhasil ditambahkan dan dicatat." };
 }
 
 /**
@@ -111,7 +127,11 @@ export async function cancelProduction(orderId: string): Promise<ActionResult> {
   if (error) return { error: error.message };
   revalidatePath("/admin/production");
   revalidatePath("/admin/inventory");
-  return { success: "Production order cancelled and stock adjusted." };
+  revalidatePath("/admin/finished-goods");
+  revalidatePath("/admin/movements");
+  revalidatePath("/admin");
+  revalidatePath("/catalog");
+  return { success: "Pesanan produksi dibatalkan — stok bahan baku dikembalikan ke inventaris." };
 }
 
 export async function updateProductionSchedule(
