@@ -7,14 +7,37 @@ export type DbResult<T = any> = {
   count?: number;
 };
 
+/**
+ * Neon's Vercel integration injects several connection-string names depending
+ * on the plan and region. Accept any of them so the app keeps working if
+ * `DATABASE_URL` is not the one that is present.
+ */
+export function getDatabaseUrl(): string | undefined {
+  return (
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.DATABASE_URL_UNPOOLED ||
+    process.env.POSTGRES_URL_NON_POOLING ||
+    process.env.POSTGRES_PRISMA_URL
+  );
+}
+
+export function hasDatabase(): boolean {
+  return Boolean(getDatabaseUrl());
+}
+
 /** Run a single parameterized query against Neon. */
 export async function query<T = any>(
   sql: string,
   params: any[] = [],
   userId: string | null = null
 ): Promise<DbResult<T>> {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL belum dikonfigurasi");
+  const url = getDatabaseUrl();
+  if (!url) {
+    throw new Error(
+      "Koneksi database belum dikonfigurasi. Set DATABASE_URL atau POSTGRES_URL di Vercel."
+    );
+  }
 
   const client = new Client({
     connectionString: url,
