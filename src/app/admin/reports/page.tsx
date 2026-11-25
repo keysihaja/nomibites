@@ -16,10 +16,10 @@ export default async function AdminReportsPage() {
     supabase.from("financial_transactions").select("*").order("transaction_date", { ascending: true }),
   ]);
 
-  const orders = ordersRes.data ?? [];
-  const settlements = settlementsRes.data ?? [];
-  const orderItems = orderItemsRes.data ?? [];
-  const transactions = transactionsRes.data ?? [];
+  const orders = (ordersRes.data as any[]) ?? [];
+  const settlements = (settlementsRes.data as any[]) ?? [];
+  const orderItems = (orderItemsRes.data as any[]) ?? [];
+  const transactions = (transactionsRes.data as any[]) ?? [];
 
   const directSalesTotal = orders.reduce((sum, o) => sum + Number(o.total_amount), 0);
   const consignmentSalesTotal = settlements.reduce((sum, s) => sum + Number(s.gross_sales), 0);

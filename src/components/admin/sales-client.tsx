@@ -34,14 +34,9 @@ export function SalesClient({ initialOrders }: { initialOrders: Order[] }) {
     setLoading(true);
     setError(null);
     try {
-      const { createClient } = await import("@/lib/supabase/client");
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*, order_items(*)")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      setOrders(data ?? []);
+      const { getOrders } = await import("@/lib/actions/orders");
+      const data = await getOrders();
+      setOrders(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load orders");
     } finally {

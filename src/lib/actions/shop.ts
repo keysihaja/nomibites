@@ -98,7 +98,8 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
 
   if (productsError) return { error: productsError.message };
 
-  const productMap = new Map((products ?? []).map((p) => [p.id, p]));
+  const productRows = (products ?? []) as any[];
+  const productMap = new Map(productRows.map((p) => [p.id, p]));
   let subtotal = 0;
   const lines: {
     product_id: string;

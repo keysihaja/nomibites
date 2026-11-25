@@ -16,7 +16,7 @@ export default async function AdminCustomersPage() {
     supabase.from("consignment_settlements").select("gross_sales, net_amount"),
   ]);
 
-  const profiles = profilesRes.data ?? [];
+  const profiles = (profilesRes.data as any[]) ?? [];
   const orders = ordersRes.data ?? [];
   const batches = (consignmentBatchesRes.data as any[]) ?? [];
   const settlements = (settlementsRes.data as any[]) ?? [];
