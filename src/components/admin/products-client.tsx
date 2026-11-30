@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import {
   Table, THead, TH, TBody, TR, TD,
   LoadingState, EmptyState, ErrorState, PageHeader,
@@ -14,16 +15,35 @@ import {
   type ProductInput,
 } from "@/lib/actions/products";
 import { formatIDR } from "@/lib/utils";
-import { Plus, Pencil, Trash2, RotateCcw, Search, Image as ImageIcon } from "lucide-react";
+import {
+  Plus, Pencil, Trash2, RotateCcw, Search, Image as ImageIcon, AlertTriangle,
+} from "lucide-react";
 import type { Product, ProductCategory } from "@/types/database";
+
+interface ProductsClientProps {
+  initialProducts: Product[];
+  categories: ProductCategory[];
+  source: "database" | "fallback";
+}
+
+const EMPTY_FORM = {
+  name: "",
+  category_id: "",
+  variant: "",
+  description: "",
+  selling_price: "",
+  stock_qty: "0",
+  min_stock: "0",
+  is_available: false,
+  image_url: "",
+};
 
 export function ProductsClient({
   initialProducts,
   categories,
-}: {
-  initialProducts: Product[];
-  categories: ProductCategory[];
-}) {
+  source,
+}: ProductsClientProps) {
+  const router = useRouter();
   const { toast } = useToast();
   const [products, setProducts] = React.useState(initialProducts);
   const [loading, setLoading] = React.useState(false);
@@ -37,52 +57,24 @@ export function ProductsClient({
   const [categoryModalOpen, setCategoryModalOpen] = React.useState(false);
   const [newCategory, setNewCategory] = React.useState("");
 
-  // form state
-  const [form, setForm] = React.useState({
-    name: "",
-    category_id: "",
-    variant: "",
-    description: "",
-    selling_price: "",
-    min_stock: "0",
-    is_available: false,
-    image_url: "",
-  });
-
-  const reload = React.useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const { createClient } = await import("@/lib/supabase/client");
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("products")
-        .select("*, product_categories(name)")
-        .order("name");
-      if (error) throw error;
-      setProducts(data ?? []);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load products");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [form, setForm] = React.useState(EMPTY_FORM);
 
   React.useEffect(() => {
-    if (products === initialProducts) return;
-  }, [products, initialProducts]);
+    setProducts(initialProducts);
+  }, [initialProducts]);
+
+  const refresh = () => {
+    setLoading(true);
+    router.refresh();
+    // router.refresh is not awaitable; the loading hint disappears quickly.
+    window.setTimeout(() => setLoading(false), 600);
+  };
 
   const openAdd = () => {
     setEditing(null);
     setForm({
-      name: "",
+      ...EMPTY_FORM,
       category_id: categories[0]?.id ?? "",
-      variant: "",
-      description: "",
-      selling_price: "",
-      min_stock: "0",
-      is_available: false,
-      image_url: "",
     });
     setModalOpen(true);
   };
@@ -95,6 +87,7 @@ export function ProductsClient({
       variant: p.variant ?? "",
       description: p.description ?? "",
       selling_price: String(p.selling_price),
+      stock_qty: String(p.stock_qty),
       min_stock: String(p.min_stock),
       is_available: p.is_available,
       image_url: p.image_url ?? "",
@@ -111,6 +104,7 @@ export function ProductsClient({
       variant: form.variant,
       description: form.description,
       selling_price: Number(form.selling_price) || 0,
+      stock_qty: Number(form.stock_qty) || 0,
       min_stock: Number(form.min_stock) || 0,
       is_available: form.is_available,
       image_url: form.image_url.trim() || null,
@@ -118,11 +112,11 @@ export function ProductsClient({
     const result = await saveProduct(input);
     setSaving(false);
     if (result.error) {
-      toast(result.error, "error");
+      toast({ title: "Gagal menyimpan", description: result.error, variant: "error" });
     } else {
-      toast(result.success ?? "Saved.");
+      toast({ title: "Berhasil", description: result.success ?? "Menu disimpan." });
       setModalOpen(false);
-      reload();
+      refresh();
     }
   };
 
@@ -130,32 +124,34 @@ export function ProductsClient({
     if (!deleteTarget) return;
     const result = await deactivateProduct(deleteTarget.id);
     setDeleteTarget(null);
-    if (result.error) toast(result.error, "error");
-    else {
-      toast(result.success ?? "Deactivated.");
-      reload();
+    if (result.error) {
+      toast({ title: "Gagal", description: result.error, variant: "error" });
+    } else {
+      toast({ title: "Berhasil", description: result.success ?? "Menu dinonaktifkan." });
+      refresh();
     }
   };
 
   const handleActivate = async (p: Product) => {
     const result = await activateProduct(p.id);
-    if (result.error) toast(result.error, "error");
-    else {
-      toast(result.success ?? "Activated.");
-      reload();
+    if (result.error) {
+      toast({ title: "Gagal", description: result.error, variant: "error" });
+    } else {
+      toast({ title: "Berhasil", description: result.success ?? "Menu diaktifkan." });
+      refresh();
     }
   };
 
   const handleAddCategory = async () => {
     if (!newCategory.trim()) return;
     const result = await saveCategory(newCategory);
-    if (result.error) toast(result.error, "error");
-    else {
-      toast(result.success ?? "Added.");
+    if (result.error) {
+      toast({ title: "Gagal", description: result.error, variant: "error" });
+    } else {
+      toast({ title: "Berhasil", description: result.success ?? "Kategori ditambahkan." });
       setNewCategory("");
       setCategoryModalOpen(false);
-      // refresh categories via reload of page data
-      window.location.reload();
+      router.refresh();
     }
   };
 
@@ -172,25 +168,36 @@ export function ProductsClient({
   return (
     <div>
       <PageHeader
-        title="Products"
-        description="Manage your bakery products, prices and availability."
+        title="Menu Satuan"
+        description="Kelola menu Nomibites. Perubahan di sini langsung tampil di halaman katalog dan beranda."
         actions={
           <>
             <Button variant="outline" onClick={() => setCategoryModalOpen(true)}>
-              <Plus className="h-4 w-4" /> Category
+              <Plus className="h-4 w-4" /> Kategori
             </Button>
             <Button onClick={openAdd}>
-              <Plus className="h-4 w-4" /> Add Product
+              <Plus className="h-4 w-4" /> Tambah Menu
             </Button>
           </>
         }
       />
 
+      {source === "fallback" && (
+        <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
+          <span>
+            Database menu belum terhubung, jadi yang tampil adalah menu contoh.
+            Hubungkan <code className="font-mono">DATABASE_URL</code> agar menu
+            bisa disimpan permanen.
+          </span>
+        </div>
+      )}
+
       <div className="mb-4 flex flex-wrap gap-2">
         <div className="relative w-full max-w-xs">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mutedbrown" />
           <Input
-            placeholder="Search products..."
+            placeholder="Cari menu..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -201,7 +208,7 @@ export function ProductsClient({
           onChange={(e) => setCategoryFilter(e.target.value)}
           className="w-48"
         >
-          <option value="">All Categories</option>
+          <option value="">Semua Kategori</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -213,17 +220,17 @@ export function ProductsClient({
       {loading ? (
         <LoadingState />
       ) : error ? (
-        <ErrorState message={error} onRetry={reload} />
+        <ErrorState message={error} onRetry={refresh} />
       ) : filtered.length === 0 ? (
         <Card>
           <EmptyState
-            title="No products found"
+            title="Belum ada menu"
             message={
               products.length === 0
-                ? "Add your first product — for example Fudge Brownies Choco Chip."
-                : "No products match your search or filter."
+                ? "Tambahkan menu pertama, misalnya Fudge Brownies Choco Chip."
+                : "Tidak ada menu yang cocok dengan pencarian atau filter."
             }
-            actionLabel={products.length === 0 ? "Add Product" : undefined}
+            actionLabel={products.length === 0 ? "Tambah Menu" : undefined}
             onAction={products.length === 0 ? openAdd : undefined}
           />
         </Card>
@@ -231,12 +238,12 @@ export function ProductsClient({
         <Table>
           <THead>
             <tr>
-              <TH>Product</TH>
-              <TH>Category</TH>
-              <TH>Price</TH>
-              <TH>Stock</TH>
+              <TH>Menu</TH>
+              <TH>Kategori</TH>
+              <TH>Harga</TH>
+              <TH>Stok</TH>
               <TH>Status</TH>
-              <TH className="text-right">Actions</TH>
+              <TH className="text-right">Aksi</TH>
             </tr>
           </THead>
           <TBody>
@@ -269,18 +276,20 @@ export function ProductsClient({
                   {p.selling_price > 0 ? (
                     formatIDR(p.selling_price)
                   ) : (
-                    <Badge className="bg-yellow-100 text-yellow-800">Price not set</Badge>
+                    <Badge className="bg-yellow-100 text-yellow-800">
+                      Harga menyusul
+                    </Badge>
                   )}
                 </TD>
                 <TD>{p.stock_qty}</TD>
                 <TD>
                   <div className="flex flex-col gap-1">
                     <Badge className={p.is_active ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-700"}>
-                      {p.is_active ? "Active" : "Inactive"}
+                      {p.is_active ? "Aktif" : "Nonaktif"}
                     </Badge>
                     {p.is_active && (
                       <Badge className={p.is_available ? "bg-blue-100 text-blue-800" : "bg-yellow-100 text-yellow-800"}>
-                        {p.is_available ? "Available" : "Unavailable"}
+                        {p.is_available ? "Tersedia" : "Kosong"}
                       </Badge>
                     )}
                   </div>
@@ -294,7 +303,7 @@ export function ProductsClient({
                       <Button
                         variant="ghost"
                         size="icon"
-                        title="Deactivate"
+                        title="Nonaktifkan"
                         onClick={() => setDeleteTarget(p)}
                       >
                         <Trash2 className="h-4 w-4 text-red-500" />
@@ -303,7 +312,7 @@ export function ProductsClient({
                       <Button
                         variant="ghost"
                         size="icon"
-                        title="Reactivate"
+                        title="Aktifkan"
                         onClick={() => handleActivate(p)}
                       >
                         <RotateCcw className="h-4 w-4 text-green-600" />
@@ -321,23 +330,23 @@ export function ProductsClient({
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? "Edit Product" : "Add Product"}
+        title={editing ? "Edit Menu" : "Tambah Menu"}
         size="lg"
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Product Name" required className="sm:col-span-2">
+          <Field label="Nama Menu" required className="sm:col-span-2">
             <Input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. Fudge Brownies Choco Chip"
+              placeholder="cth: Fudge Brownies Choco Chip"
             />
           </Field>
-          <Field label="Category">
+          <Field label="Kategori">
             <Select
               value={form.category_id}
               onChange={(e) => setForm({ ...form, category_id: e.target.value })}
             >
-              <option value="">Select category...</option>
+              <option value="">Pilih kategori...</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -345,15 +354,15 @@ export function ProductsClient({
               ))}
             </Select>
           </Field>
-          <Field label="Variant" hint="e.g. Choco Chip, Oreo, Original">
+          <Field label="Varian" hint="cth: Choco Chip, Oreo, Classic">
             <Input
               value={form.variant}
               onChange={(e) => setForm({ ...form, variant: e.target.value })}
             />
           </Field>
           <Field
-            label="Selling Price (IDR)"
-            hint="Set the real price — it stays 0 (not orderable) until you do"
+            label="Harga Satuan (Rp)"
+            hint="Isi 0 jika harga masih dalam perhitungan (katalog menampilkan 'Harga menyusul')"
           >
             <Input
               type="number"
@@ -364,7 +373,15 @@ export function ProductsClient({
               placeholder="0"
             />
           </Field>
-          <Field label="Minimum Stock (pcs)">
+          <Field label="Stok Tersedia (pcs)">
+            <Input
+              type="number"
+              min="0"
+              value={form.stock_qty}
+              onChange={(e) => setForm({ ...form, stock_qty: e.target.value })}
+            />
+          </Field>
+          <Field label="Stok Minimum (pcs)">
             <Input
               type="number"
               min="0"
@@ -372,17 +389,17 @@ export function ProductsClient({
               onChange={(e) => setForm({ ...form, min_stock: e.target.value })}
             />
           </Field>
-          <Field label="Description" className="sm:col-span-2">
+          <Field label="Deskripsi" className="sm:col-span-2">
             <Textarea
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="Short description shown on the public catalog"
+              placeholder="Deskripsi singkat yang tampil di katalog"
             />
           </Field>
           <Field
-            label="Image URL"
+            label="URL Gambar"
             className="sm:col-span-2"
-            hint="Paste a Supabase Storage image URL (product-images bucket) or any image URL"
+            hint="Opsional — tempel URL gambar produk"
           >
             <Input
               value={form.image_url}
@@ -390,22 +407,22 @@ export function ProductsClient({
               placeholder="https://..."
             />
           </Field>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input
               type="checkbox"
               checked={form.is_available}
               onChange={(e) => setForm({ ...form, is_available: e.target.checked })}
               className="h-4 w-4 rounded border-cocoa/40"
             />
-            Available for ordering on the website
+            Tersedia untuk dipesan di website
           </label>
         </div>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="outline" onClick={() => setModalOpen(false)}>
-            Cancel
+            Batal
           </Button>
           <Button onClick={handleSave} disabled={saving}>
-            {saving ? "Saving..." : editing ? "Update Product" : "Add Product"}
+            {saving ? "Menyimpan..." : editing ? "Simpan Perubahan" : "Tambah Menu"}
           </Button>
         </div>
       </Modal>
@@ -414,28 +431,28 @@ export function ProductsClient({
       <Modal
         open={categoryModalOpen}
         onClose={() => setCategoryModalOpen(false)}
-        title="Add Product Category"
+        title="Tambah Kategori Menu"
       >
-        <Field label="Category Name" required>
+        <Field label="Nama Kategori" required>
           <Input
             value={newCategory}
             onChange={(e) => setNewCategory(e.target.value)}
-            placeholder="e.g. Brownies, Cookies, Bread"
+            placeholder="cth: Brownies, Cookies"
           />
         </Field>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="outline" onClick={() => setCategoryModalOpen(false)}>
-            Cancel
+            Batal
           </Button>
-          <Button onClick={handleAddCategory}>Add Category</Button>
+          <Button onClick={handleAddCategory}>Tambah Kategori</Button>
         </div>
       </Modal>
 
       <ConfirmDialog
         open={!!deleteTarget}
-        title="Deactivate product?"
-        message={`"${deleteTarget?.name}" will be deactivated and removed from the public catalog. All historical data (orders, recipes, production) is preserved. You can reactivate it later.`}
-        confirmLabel="Deactivate"
+        title="Nonaktifkan menu?"
+        message={`"${deleteTarget?.name}" akan dinonaktifkan dan hilang dari katalog publik. Data pesanan lama tetap tersimpan dan menu bisa diaktifkan kembali.`}
+        confirmLabel="Nonaktifkan"
         onConfirm={handleDeactivate}
         onCancel={() => setDeleteTarget(null)}
       />

@@ -6,15 +6,15 @@ import { useSearchParams } from "next/navigation";
 import { login } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
-import { CakeSlice } from "lucide-react";
+import { CakeSlice, ShieldCheck } from "lucide-react";
 
 type State = { error?: string; success?: string };
 
 function SubmitBtn() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="w-full" disabled={pending}>
-      {pending ? "Signing in..." : "Sign In"}
+    <Button type="submit" className="w-full bg-chocolate hover:bg-chocolate/90 text-white" disabled={pending}>
+      {pending ? "Memproses Masuk..." : "Masuk ke Akun"}
     </Button>
   );
 }
@@ -40,34 +40,48 @@ export default function LoginForm() {
           </span>
         </Link>
         <p className="mt-2 text-sm text-mutedbrown">
-          Sign in to your account
+          Masuk ke akun Nomibites Bakery
         </p>
       </div>
 
-      <div className="rounded-xl border border-caramel/20 bg-white p-6 shadow-card sm:p-8">
+      <div className="rounded-2xl border border-caramel/20 bg-white p-6 shadow-card sm:p-8">
         {state.error && (
-          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
             {state.error}
           </div>
         )}
         {searchParams.get("registered") === "1" && (
-          <div className="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
-            Registration successful. Please log in.
+          <div className="mb-4 rounded-xl border border-green-200 bg-green-50 p-3 text-xs text-green-700">
+            Pendaftaran berhasil! Silakan masuk ke akun Anda.
           </div>
         )}
         <form action={formAction} className="space-y-4">
-          <Field label="Email" required>
-            <Input type="email" name="email" placeholder="you@example.com" required />
+          <Field label="Alamat Email" required>
+            <Input type="email" name="email" placeholder="nama@email.com" required />
           </Field>
-          <Field label="Password" required>
+          <Field label="Kata Sandi" required>
             <Input type="password" name="password" placeholder="••••••••" required />
           </Field>
           <SubmitBtn />
         </form>
-        <p className="mt-4 text-center text-sm text-mutedbrown">
-          Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-medium text-caramel hover:underline">
-            Register
+
+        <div className="mt-4 pt-4 border-t border-cream-dark">
+          <Link href="/admin">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full border-caramel/40 text-chocolate hover:bg-cream text-xs gap-1.5"
+            >
+              <ShieldCheck className="h-4 w-4 text-caramel" />
+              Masuk Langsung ke Panel Admin (Client Review)
+            </Button>
+          </Link>
+        </div>
+
+        <p className="mt-4 text-center text-xs text-mutedbrown">
+          Belum punya akun?{" "}
+          <Link href="/register" className="font-semibold text-caramel hover:underline">
+            Daftar Sekarang
           </Link>
         </p>
       </div>

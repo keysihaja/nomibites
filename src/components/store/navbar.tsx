@@ -24,7 +24,7 @@ export function StoreNavbar({ user }: StoreNavbarProps) {
   const navLinks = [
     { href: "/", label: "Beranda" },
     { href: "/catalog", label: "Menu & Katalog" },
-    { href: "/#canteen-info", label: "Kantin FEB" },
+    { href: "/#canteen-info", label: "Pickup & Antar" },
     { href: "/contact", label: "Kontak & Feedback" },
   ];
 
@@ -41,7 +41,7 @@ export function StoreNavbar({ user }: StoreNavbarProps) {
               Nomibites
             </span>
             <span className="block text-[10px] uppercase tracking-wider text-mutedbrown">
-              Bites Numi Bakery
+              Sweet treats after class
             </span>
           </div>
         </Link>

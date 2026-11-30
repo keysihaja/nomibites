@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Nomibites — Migration 0001: Core Schema
--- Bites Numi bakery management system (ERP + SCM + CRM)
+-- Nomibites management system (ERP + SCM + CRM)
 -- PostgreSQL / Supabase
 -- =============================================================================
 

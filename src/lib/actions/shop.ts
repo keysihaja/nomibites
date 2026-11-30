@@ -2,8 +2,9 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
+import { isMenuDatabaseConfigured } from "@/lib/menu/store";
+import { createOrderNeon, validatePromoCodeNeon } from "@/lib/orders/store";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import type { ActionResult } from "./products";
 
 export interface CartLine {
@@ -33,6 +34,13 @@ export interface CheckoutResult extends ActionResult {
   totalAmount?: number;
 }
 
+function isSupabaseConfigured(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+}
+
 /**
  * Validate a promo code against a subtotal. Returns the discount, or an error.
  */
@@ -41,6 +49,10 @@ export async function validatePromoCode(
   subtotal: number
 ): Promise<{ error?: string; discount?: number; promo_id?: string; promo_name?: string }> {
   if (!code.trim()) return { discount: 0 };
+
+  if (!isSupabaseConfigured() || isMenuDatabaseConfigured()) {
+    return validatePromoCodeNeon(code, subtotal);
+  }
 
   const supabase = createClient();
   const today = new Date().toISOString().slice(0, 10);
@@ -52,15 +64,15 @@ export async function validatePromoCode(
     .eq("is_active", true)
     .single();
 
-  if (!promo) return { error: "Promo code not found or inactive." };
+  if (!promo) return { error: "Kode promo tidak ditemukan atau tidak aktif." };
   if (promo.start_date && promo.start_date > today) {
-    return { error: "This promotion has not started yet." };
+    return { error: "Promo belum mulai berlaku." };
   }
   if (promo.end_date && promo.end_date < today) {
-    return { error: "This promotion has ended." };
+    return { error: "Promo sudah berakhir." };
   }
   if (subtotal < promo.min_purchase) {
-    return { error: `Minimum purchase for this promo is ${promo.min_purchase}.` };
+    return { error: `Minimum pembelian promo ini ${promo.min_purchase}.` };
   }
 
   const discount =
@@ -76,17 +88,33 @@ export async function validatePromoCode(
  * Server-side validation of every price (client prices are never trusted),
  * plus server-side promo application. Stock is deducted only when the admin
  * confirms the order.
+ *
+ * When a database (Neon) is configured, guests can checkout without creating
+ * an account. Otherwise the legacy Supabase auth flow is used.
  */
 export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> {
-  const profile = await requireUser();
-
-  if (!input.items.length) return { error: "Your cart is empty." };
-  if (!input.customer_name.trim()) return { error: "Name is required." };
-  if (!input.customer_phone.trim()) return { error: "Phone number is required." };
+  if (!input.items.length) return { error: "Keranjang masih kosong." };
+  if (!input.customer_name.trim()) return { error: "Nama wajib diisi." };
+  if (!input.customer_phone.trim()) return { error: "Nomor WhatsApp wajib diisi." };
   if (input.fulfillment === "delivery" && !input.address.trim()) {
-    return { error: "Please enter a delivery address." };
+    return { error: "Alamat pengantaran wajib diisi." };
   }
 
+  if (isMenuDatabaseConfigured()) {
+    return createOrderNeon({
+      items: input.items,
+      customer_name: input.customer_name,
+      customer_phone: input.customer_phone,
+      customer_email: input.customer_email,
+      fulfillment: input.fulfillment,
+      address: input.address,
+      order_notes: input.notes || input.order_notes,
+      payment_method: input.payment_method,
+      promo_code: input.promo_code,
+    });
+  }
+
+  const profile = await requireUser();
   const supabase = createClient();
 
   // re-read products server-side — never trust client prices
@@ -118,7 +146,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
     if (p.selling_price <= 0) {
       return { error: `Harga untuk "${p.name}" belum ditentukan — silakan pilih produk lainnya.` };
     }
-    
+
     // Validasi stok produk jadi
     const availableStock = Number(p.stock_qty ?? 0);
     if (availableStock <= 0) {
@@ -145,7 +173,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
   let promoId: string | null = null;
   if (input.promo_code.trim()) {
     const promo = await validatePromoCode(input.promo_code, subtotal);
-    if (promo.error) return { error: `Promo code: ${promo.error}` };
+    if (promo.error) return { error: `Kode promo: ${promo.error}` };
     discount = promo.discount ?? 0;
     promoId = promo.promo_id ?? null;
   }
@@ -155,7 +183,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
   const { data: orderNumber, error: numError } = await supabase.rpc("generate_doc_number", {
     p_prefix: "ORD",
   });
-  if (numError || !orderNumber) return { error: "Could not create the order." };
+  if (numError || !orderNumber) return { error: "Gagal membuat pesanan." };
 
   const { data: order, error: orderError } = await supabase
     .from("orders")
@@ -195,7 +223,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
   revalidatePath("/account/orders");
 
   return {
-    success: "Order placed successfully!",
+    success: "Pesanan berhasil dibuat!",
     order_number: order.order_number,
     orderNumber: order.order_number,
     order_id: order.id,

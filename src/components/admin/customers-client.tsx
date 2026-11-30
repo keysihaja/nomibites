@@ -73,7 +73,7 @@ export function CustomersClient({ customers, canteenSummary }: CustomersClientPr
               Catatan Penjualan Kantin FEB (Anonymous / Walk-in Customer)
             </p>
             <p className="mt-0.5 text-xs text-mutedbrown">
-              Sesuai proses bisnis Bites Numi, pembeli di kantin tidak dicatat dengan akun fiktif. Total produk konsinyasi terjual di kantin saat ini tercatat sebanyak{" "}
+              Sesuai proses bisnis Nomibites, pembeli di kantin tidak dicatat dengan akun fiktif. Total produk konsinyasi terjual di kantin saat ini tercatat sebanyak{" "}
               <strong className="text-chocolate">{canteenSummary.totalUnitsSold} pcs</strong> dari{" "}
               {canteenSummary.totalConsignmentBatches} batch penitipan, dengan akumulasi omset{" "}
               <strong className="text-chocolate">{formatIDR(canteenSummary.totalGrossSales)}</strong>.

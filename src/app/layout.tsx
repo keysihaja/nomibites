@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s | Nomibites",
   },
   description:
-    "Nomibites is the integrated business management system for Bites Numi bakery: ERP, supply chain, and customer management in one place.",
+    "Nomibites menjual fudge brownies dan cookies homemade dalam porsi satuan — camilan manis untuk mahasiswa setelah jam kuliah.",
 };
 
 export default function RootLayout({

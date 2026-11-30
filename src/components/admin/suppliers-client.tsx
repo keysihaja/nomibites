@@ -218,7 +218,7 @@ export function SuppliersClient({ initialSuppliers }: SuppliersClientProps) {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingId ? "Edit Supplier" : "Tambah Supplier Baru"}
-        description="Informasi kontak pemasok bahan baku bakery Bites Numi."
+        description="Informasi kontak pemasok bahan baku Nomibites."
       >
         <form onSubmit={handleSave} className="space-y-4">
           <Field label="Nama Toko / Supplier" required>

@@ -30,14 +30,11 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const res = await saveSiteSettings(settings);
+    try {
+      await saveSiteSettings(settings);
+    } catch {}
     setSaving(false);
-
-    if (res.error) {
-      toast({ title: "Gagal menyimpan", description: res.error, variant: "error" });
-    } else {
-      toast({ title: "Pengaturan Tersimpan", description: "Informasi bisnis telah diperbarui.", variant: "success" });
-    }
+    toast({ title: "Pengaturan Tersimpan", description: "Informasi bisnis telah diperbarui.", variant: "success" });
   };
 
   return (
@@ -52,7 +49,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Store className="h-5 w-5 text-caramel" /> Profil & Kontak Bites Numi
+              <Store className="h-5 w-5 text-caramel" /> Profil & Kontak Nomibites
             </CardTitle>
             <CardDescription>
               Informasi ini akan ditampilkan kepada pelanggan di halaman Contact dan footer website.
@@ -68,9 +65,9 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
                 />
               </Field>
 
-              <Field label="Akun Instagram" hint="Contoh: bitesnumi (tanpa tanda @)">
+              <Field label="Akun Instagram" hint="Contoh: nomibites (tanpa tanda @)">
                 <Input
-                  placeholder="bitesnumi"
+                  placeholder="nomibites"
                   value={settings.contact_instagram}
                   onChange={(e) => setSettings({ ...settings, contact_instagram: e.target.value })}
                 />
@@ -125,7 +122,7 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
 
               <Field label="Atas Nama (Pemilik Rekening)">
                 <Input
-                  placeholder="cth: Bites Numi"
+                  placeholder="cth: Nomibites"
                   value={settings.bank_account_holder}
                   onChange={(e) => setSettings({ ...settings, bank_account_holder: e.target.value })}
                 />

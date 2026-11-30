@@ -80,7 +80,7 @@ export function FeedbackClient({
     <div className="space-y-6">
       <PageHeader
         title="Feedback & Komplain Pelanggan"
-        description="Kelola masukan, ulasan produk, dan penanganan keluhan pelanggan Bites Numi."
+        description="Kelola masukan, ulasan produk, dan penanganan keluhan pelanggan Nomibites."
       />
 
       {/* Tabs */}

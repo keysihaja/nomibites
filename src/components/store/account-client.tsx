@@ -138,7 +138,7 @@ export function AccountClient({
           </div>
           <div>
             <h3 className="font-display text-lg font-bold text-chocolate">{profile.full_name}</h3>
-            <p className="text-xs text-mutedbrown">Pelanggan Bites Numi</p>
+            <p className="text-xs text-mutedbrown">Pelanggan Nomibites</p>
           </div>
 
           <div className="border-t border-cream-dark pt-3 text-xs text-left space-y-2 text-charcoal">
@@ -427,7 +427,7 @@ export function AccountClient({
         open={feedbackModalOpen}
         onClose={() => setFeedbackModalOpen(false)}
         title="Tulis Ulasan Produk"
-        description="Bagikan pengalaman mencicipi brownies atau cookies Bites Numi."
+        description="Bagikan pengalaman mencicipi brownies atau cookies Nomibites."
       >
         <form onSubmit={handleSendFeedback} className="space-y-4">
           <Field label="Pilih Varian Produk">

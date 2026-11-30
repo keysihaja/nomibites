@@ -1,5 +1,5 @@
 -- =============================================================================
--- Nomibites — Migration 0004: Initial Data (from Bites Numi interview)
+-- Nomibites — Migration 0004: Initial Data
 -- ONLY confirmed facts are seeded. Prices, recipes, quantities, commission
 -- rates and contacts are intentionally left for the Admin to fill in.
 -- =============================================================================
@@ -14,11 +14,11 @@ insert into public.products (name, slug, variant, category_id, description, sell
 select v.name, v.slug, v.variant, c.id, v.description, 0, false
 from (values
   ('Fudge Brownies Choco Chip', 'fudge-brownies-choco-chip', 'Choco Chip',
-   'Brownies', 'Fudge brownies with choco chip. Made by Bites Numi.', 'Brownies'),
+   'Brownies', 'Fudge brownies with choco chip. Made by Nomibites.', 'Brownies'),
   ('Fudge Brownies Oreo', 'fudge-brownies-oreo', 'Oreo',
-   'Brownies', 'Fudge brownies with Oreo. Made by Bites Numi.', 'Brownies'),
+   'Brownies', 'Fudge brownies with Oreo. Made by Nomibites.', 'Brownies'),
   ('Cookies', 'cookies', 'Original',
-   'Cookies', 'Bites Numi cookies.', 'Cookies')
+   'Cookies', 'Nomibites cookies.', 'Cookies')
 ) as v(name, slug, variant, category, description)
 join public.product_categories c on c.name = v.category;
 

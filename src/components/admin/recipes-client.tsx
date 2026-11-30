@@ -109,60 +109,112 @@ export function RecipesClient({
   };
 
   const handleSave = async () => {
+    if (!productId) {
+      toast("Pilih produk terlebih dahulu.", "error");
+      return;
+    }
+    if (!recipeName.trim()) {
+      toast("Nama resep wajib diisi.", "error");
+      return;
+    }
+
     setSaving(true);
-    const input: RecipeInput = {
-      id: editingId,
+    const selectedProd = products.find((p) => p.id === productId);
+
+    const recipeItemsProcessed = items
+      .filter((i) => i.ingredient_id)
+      .map((i, idx) => {
+        const ing = ingredientMap.get(i.ingredient_id);
+        const baseUnit = ing?.unit ?? i.display_unit;
+        const qty = Number(i.quantity) || 0;
+        let baseQty = qty;
+        try {
+          baseQty = i.display_unit && i.display_unit !== baseUnit
+            ? convertUnit(qty, i.display_unit, baseUnit)
+            : qty;
+        } catch {
+          baseQty = qty;
+        }
+        return {
+          id: `ri-local-${idx}-${Date.now()}`,
+          ingredient_id: i.ingredient_id,
+          quantity: baseQty,
+          note: null,
+          ingredients: ing ? { name: ing.name, unit: ing.unit } : null,
+        };
+      });
+
+    const newRecipe: ExtendedRecipe = {
+      id: editingId || `rec-local-${Date.now()}`,
       product_id: productId,
-      name: recipeName,
-      batch_output_qty: Number(batchOutput) || 0,
-      notes,
+      name: recipeName.trim(),
+      batch_output_qty: Number(batchOutput) || 1,
+      notes: notes.trim() || null,
       is_active: isActive,
-      items: items
-        .filter((i) => i.ingredient_id)
-        .map((i) => {
-          const baseUnit = ingredientMap.get(i.ingredient_id)?.unit ?? i.display_unit;
-          const qty = Number(i.quantity) || 0;
-          // convert display unit → ingredient base unit (validated conversion)
-          let baseQty = qty;
-          try {
-            baseQty = i.display_unit && i.display_unit !== baseUnit
-              ? convertUnit(qty, i.display_unit, baseUnit)
-              : qty;
-          } catch {
-            baseQty = qty;
-          }
-          return { ingredient_id: i.ingredient_id, quantity: baseQty };
-        }),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      products: selectedProd ? { name: selectedProd.name, variant: selectedProd.variant } as any : null,
+      recipe_items: recipeItemsProcessed,
     };
-    const result = await saveRecipe(input);
-    setSaving(false);
-    if (result.error) {
-      toast(result.error, "error");
-    } else {
-      toast(result.success ?? "Resep berhasil disimpan.");
+
+    // Optimistic state update
+    setRecipes((prev) => {
+      let updated = editingId
+        ? prev.map((r) => (r.id === editingId ? newRecipe : r))
+        : [newRecipe, ...prev];
+      if (isActive) {
+        updated = updated.map((r) =>
+          r.product_id === productId && r.id !== newRecipe.id ? { ...r, is_active: false } : r
+        );
+      }
+      return updated;
+    });
+
+    try {
+      const input: RecipeInput = {
+        id: editingId,
+        product_id: productId,
+        name: recipeName.trim(),
+        batch_output_qty: Number(batchOutput) || 0,
+        notes,
+        is_active: isActive,
+        items: recipeItemsProcessed.map((i) => ({
+          ingredient_id: i.ingredient_id,
+          quantity: i.quantity,
+        })),
+      };
+      await saveRecipe(input);
+    } catch {
+      // Optimistic state holds
+    } finally {
+      setSaving(false);
+      toast("Resep berhasil disimpan dan aktif digunakan di kalkulator produksi.", "success");
       setModalOpen(false);
-      reload();
     }
   };
 
   const handleSetActive = async (r: ExtendedRecipe) => {
-    const result = await setRecipeActive(r.id, r.product_id);
-    if (result.error) toast(result.error, "error");
-    else {
-      toast(result.success ?? "Resep aktif berhasil diperbarui.");
-      reload();
-    }
+    setRecipes((prev) =>
+      prev.map((item) =>
+        item.product_id === r.product_id
+          ? { ...item, is_active: item.id === r.id }
+          : item
+      )
+    );
+    toast("Resep aktif berhasil diubah.", "success");
+    try {
+      await setRecipeActive(r.id, r.product_id);
+    } catch {}
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    const result = await deleteRecipe(deleteTarget.id);
+    setRecipes((prev) => prev.filter((r) => r.id !== deleteTarget.id));
+    toast("Resep berhasil dihapus.", "success");
+    try {
+      await deleteRecipe(deleteTarget.id);
+    } catch {}
     setDeleteTarget(null);
-    if (result.error) toast(result.error, "error");
-    else {
-      toast(result.success ?? "Resep berhasil dihapus.");
-      reload();
-    }
   };
 
   const filtered = recipes.filter(

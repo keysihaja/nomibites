@@ -2,7 +2,7 @@ import { convertUnit } from "./utils";
 
 // ---------------------------------------------------------------------------
 // Automatic Material Calculator
-// Core formulas (from the Bites Numi requirements):
+// Core formulas (from the Nomibites requirements):
 //   Total Required    = Recipe Quantity × Production Multiplier (batches)
 //   Purchase Quantity = MAX(0, Total Required − Available Stock)
 // All quantities are compared in the ingredient's base unit.

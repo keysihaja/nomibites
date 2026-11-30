@@ -2,6 +2,15 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
+import { isMenuDatabaseConfigured } from "@/lib/menu/store";
+import {
+  cancelOrderNeon,
+  completeOrderNeon,
+  confirmOrderNeon,
+  listOrdersNeon,
+  refundOrderNeon,
+  setOrderStatusNeon,
+} from "@/lib/orders/store";
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "./products";
 
@@ -9,8 +18,32 @@ import type { ActionResult } from "./products";
 // Website order lifecycle (admin side)
 // ---------------------------------------------------------------------------
 
+function useNeon(): boolean {
+  return isMenuDatabaseConfigured();
+}
+
+export async function getOrdersForAdmin(): Promise<Record<string, unknown>[]> {
+  await requireAdmin();
+
+  if (useNeon()) return listOrdersNeon();
+
+  try {
+    const supabase = createClient();
+    const { data } = await supabase
+      .from("orders")
+      .select("*, order_items(*)")
+      .order("created_at", { ascending: false });
+    return (data as Record<string, unknown>[]) ?? [];
+  } catch (err) {
+    console.error("getOrdersForAdmin error:", err);
+    return [];
+  }
+}
+
 export async function confirmOrder(orderId: string): Promise<ActionResult> {
   await requireAdmin();
+  if (useNeon()) return confirmOrderNeon(orderId);
+
   const supabase = createClient();
   const { error } = await supabase.rpc("confirm_order", { p_order_id: orderId });
   if (error) return { error: error.message };
@@ -32,6 +65,8 @@ export async function setOrderStatus(
   status: "processing" | "ready"
 ): Promise<ActionResult> {
   await requireAdmin();
+  if (useNeon()) return setOrderStatusNeon(orderId, status);
+
   const supabase = createClient();
   const { error } = await supabase
     .from("orders")
@@ -40,7 +75,7 @@ export async function setOrderStatus(
     .in("status", ["confirmed", "processing", "ready"]);
   if (error) return { error: error.message };
   revalidatePath("/admin/sales");
-  return { success: `Order status updated to ${status}.` };
+  return { success: `Status pesanan diubah ke ${status}.` };
 }
 
 /**
@@ -49,16 +84,20 @@ export async function setOrderStatus(
  */
 export async function completeOrder(orderId: string): Promise<ActionResult> {
   await requireAdmin();
+  if (useNeon()) return completeOrderNeon(orderId);
+
   const supabase = createClient();
   const { error } = await supabase.rpc("complete_order", { p_order_id: orderId });
   if (error) return { error: error.message };
   revalidatePath("/admin/sales");
   revalidatePath("/admin/finance");
-  return { success: "Order completed, payment received and income recorded." };
+  return { success: "Pesanan selesai, pembayaran diterima dan pendapatan dicatat." };
 }
 
 export async function cancelOrder(orderId: string): Promise<ActionResult> {
   await requireAdmin();
+  if (useNeon()) return cancelOrderNeon(orderId);
+
   const supabase = createClient();
   const { error } = await supabase.rpc("cancel_order", { p_order_id: orderId });
   if (error) return { error: error.message };
@@ -73,6 +112,8 @@ export async function cancelOrder(orderId: string): Promise<ActionResult> {
 
 export async function refundOrder(orderId: string): Promise<ActionResult> {
   await requireAdmin();
+  if (useNeon()) return refundOrderNeon(orderId);
+
   const supabase = createClient();
 
   const { data: order } = await supabase
@@ -81,9 +122,9 @@ export async function refundOrder(orderId: string): Promise<ActionResult> {
     .eq("id", orderId)
     .single();
 
-  if (!order) return { error: "Order not found." };
+  if (!order) return { error: "Pesanan tidak ditemukan." };
   if (order.payment_status !== "paid") {
-    return { error: "Only paid orders can be refunded." };
+    return { error: "Hanya pesanan yang sudah dibayar yang bisa direfund." };
   }
 
   const { error: updError } = await supabase
@@ -110,7 +151,7 @@ export async function refundOrder(orderId: string): Promise<ActionResult> {
 
   revalidatePath("/admin/sales");
   revalidatePath("/admin/finance");
-  return { success: "Order refunded and finance updated." };
+  return { success: "Pesanan direfund dan keuangan diperbarui." };
 }
 
 // ---------------------------------------------------------------------------

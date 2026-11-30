@@ -1,19 +1,24 @@
-import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { SalesClient } from "@/components/admin/sales-client";
+import { getOrdersForAdmin } from "@/lib/actions/sales";
 import type { Order } from "@/types/database";
+import { MOCK_ORDERS } from "@/lib/mock-admin-data";
 
-export const metadata = { title: "Sales" };
+export const metadata = { title: "Penjualan & Pesanan - Nomibites Admin" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminSalesPage() {
   await requireAdmin();
-  const supabase = createClient();
 
-  const { data } = await supabase
-    .from("orders")
-    .select("*, order_items(*)")
-    .order("created_at", { ascending: false });
+  let orders: any[] = [];
 
-  return <SalesClient initialOrders={(data as Order[]) ?? []} />;
+  try {
+    orders = await getOrdersForAdmin();
+  } catch (err) {
+    console.error("Admin sales fetch error:", err);
+  }
+
+  if (orders.length === 0) orders = MOCK_ORDERS;
+
+  return <SalesClient initialOrders={orders as Order[]} />;
 }

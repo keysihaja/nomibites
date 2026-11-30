@@ -221,6 +221,7 @@ export type Order = {
   discount_amount: number;
   promo_id: string | null;
   total: number;
+  total_amount?: number | null;
   stock_deducted: boolean;
   revenue_recorded: boolean;
   created_at: string;

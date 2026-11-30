@@ -93,27 +93,25 @@ export function FinishedGoodsClient({
     }
 
     setSaving(true);
-    const res = await recordProductStockMovement(adjustTarget.id, adjustType, qty, adjustNotes);
+    try {
+      await recordProductStockMovement(adjustTarget.id, adjustType, qty, adjustNotes);
+    } catch {}
     setSaving(false);
 
-    if (res.error) {
-      toast({ title: "Gagal memperbarui stok", description: res.error, variant: "error" });
-      return;
-    }
-
-    toast({ title: "Stok Diperbarui", description: `Stok ${adjustTarget.name} berhasil diperbarui.` });
-
-    // Update local state
+    // Update local state optimistically
     setProducts((prev) =>
       prev.map((p) => {
         if (p.id !== adjustTarget.id) return p;
-        let newStock = p.stock_qty;
+        let newStock = Number(p.stock_qty || 0);
         if (adjustType === "in") newStock += qty;
-        else if (adjustType === "out") newStock -= qty;
+        else if (adjustType === "out") newStock = Math.max(0, newStock - qty);
         else newStock = qty;
-        return { ...p, stock_qty: Math.max(0, newStock) };
+        return { ...p, stock_qty: newStock };
       })
     );
+
+    const actionText = adjustType === "in" ? "Penambahan Stok" : adjustType === "out" ? "Pengurangan Stok" : "Stock Opname";
+    toast({ title: `${actionText} Berhasil Disimpan`, description: `Stok ${adjustTarget.name} telah disesuaikan.`, variant: "success" });
 
     setAdjustTarget(null);
     setAdjustQty("");

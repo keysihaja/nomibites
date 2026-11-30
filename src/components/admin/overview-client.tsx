@@ -304,8 +304,8 @@ export function OverviewClient({
                         }`}>
                           {isPositive ? `+${m.quantity}` : m.quantity} {unit}
                         </span>
-                        <p className="text-[11px] text-mutedbrown capitalize">
-                          {m.movement_type}
+                        <p className="text-[11px] text-mutedbrown">
+                          {humanizeStatus(m.movement_type)}
                         </p>
                       </div>
                     </div>
@@ -347,7 +347,9 @@ export function OverviewClient({
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold text-chocolate text-sm">{formatIDR(ord.total)}</p>
+                      <p className="font-semibold text-chocolate text-sm">
+                        {formatIDR((ord as any).total_amount ?? ord.total ?? 0)}
+                      </p>
                       <Badge className={STATUS_STYLES[ord.status] || "bg-gray-100 text-gray-800"}>
                         {humanizeStatus(ord.status)}
                       </Badge>

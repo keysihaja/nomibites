@@ -1,7 +1,7 @@
 # 🍰 Nomibites — Integrated Business Management System (ERP, SCM, CRM)
 
 > **"Sweet Moments, Baked with Love."**  
-> Sistem pengelolaan bisnis terintegrasi yang dirancang khusus sesuai alur operasional nyata UMKM bakery **Bites Numi** (Semarang).
+> Sistem pengelolaan bisnis terintegrasi untuk **Nomibites** (Semarang) — camilan manis untuk mahasiswa setelah jam kuliah.
 
 [![Live Production](https://img.shields.io/badge/Production%20URL-nomibitess.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://nomibitess.vercel.app/)
 [![Next.js](https://img.shields.io/badge/Next.js-14.2.13-black?style=flat&logo=next.js)](https://nextjs.org/)
@@ -17,10 +17,12 @@
 
 ## 📌 Latar Belakang & Kebutuhan Bisnis
 
-**Bites Numi** memproduksi dessert homemade dengan produk utama:
+**Nomibites** menjual camilan manis dalam porsi satuan (menu satuan) dengan produk utama:
 1. **Fudge Brownies Choco Chip**
 2. **Fudge Brownies Oreo**
-3. **Artisan Cookies**
+3. **Fudge Brownies Classic**
+4. **Cookies Choco Chip** (harga menyusul)
+5. **Cookies Oreo Crunch** (harga menyusul)
 
 Karakteristik operasional yang diintegrasikan dalam Nomibites:
 *   **Target Pasar Utama:** Mahasiswa (khususnya mahasiswa FEB Universitas Diponegoro / UNDIP) dan pelanggan umum Semarang.
@@ -141,7 +143,7 @@ Jalankan berkas migrasi SQL secara berurutan di **Supabase SQL Editor**:
 1. `supabase/migrations/0001_core_schema.sql` (Skema tabel, relasi, tipe ENUM)
 2. `supabase/migrations/0002_business_functions.sql` (Fungsi transaksi atomik & pencegahan duplikasi)
 3. `supabase/migrations/0003_rls.sql` (Row Level Security & proteksi hak akses)
-4. `supabase/migrations/0004_seed.sql` (Kategori dan data awal Bites Numi)
+4. `supabase/migrations/0004_seed.sql` (Kategori dan data awal Nomibites)
 
 ### 6. Menjalankan Server Development
 ```bash
@@ -163,4 +165,4 @@ Buka browser di [http://localhost:3000](http://localhost:3000).
 ---
 
 ## 📄 Lisensi
-Dibuat untuk kebutuhan operasional UMKM **Bites Numi** © 2026.
+Dibuat untuk kebutuhan operasional **Nomibites** © 2026.

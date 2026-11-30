@@ -7,7 +7,7 @@ import type { Product } from "@/types/database";
 
 export const metadata = {
   title: "Kontak & Feedback",
-  description: "Hubungi Bites Numi, lokasi pickup, dan formulir masukan pelanggan.",
+  description: "Hubungi Nomibites, lokasi pickup, dan formulir masukan pelanggan.",
 };
 export const dynamic = "force-dynamic";
 

@@ -4,17 +4,18 @@ import * as React from "react";
 import Link from "next/link";
 import {
   CakeSlice,
+  Cookie,
   ShoppingCart,
   Star,
-  CheckCircle2,
-  AlertCircle,
   ArrowLeft,
   Plus,
   Minus,
   Store,
+  MessageCircle,
+  AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { useCart } from "@/lib/cart-context";
 import { useToast } from "@/components/ui/toast";
 import { formatIDR, formatDate } from "@/lib/utils";
@@ -23,16 +24,29 @@ import type { Product, Feedback } from "@/types/database";
 interface ProductDetailProps {
   product: Product & { product_categories?: { name: string } | null };
   reviews: (Feedback & { profiles?: { full_name: string } | null })[];
+  whatsapp?: string;
 }
 
-export function ProductDetailClient({ product, reviews }: ProductDetailProps) {
+export function ProductDetailClient({
+  product,
+  reviews,
+  whatsapp,
+}: ProductDetailProps) {
   const { addItem } = useCart();
   const { toast } = useToast();
   const [qty, setQty] = React.useState(1);
 
   const stock = product.stock_qty ?? 0;
-  const isOutOfStock = !product.is_available || (product.stock_qty !== null && stock <= 0);
-  const canOrder = !isOutOfStock && product.selling_price > 0;
+  const isOutOfStock = !product.is_available || stock <= 0;
+  const hasPrice = product.selling_price > 0;
+  const canOrder = !isOutOfStock && hasPrice;
+  const isCookies =
+    product.product_categories?.name?.toLowerCase() === "cookies";
+
+  const waNumber = whatsapp?.replace(/[^0-9]/g, "") || "6281239982218";
+  const waAskUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+    `Halo Nomibites! Saya mau tanya harga ${product.name}.`
+  )}`;
 
   const handleAddToCart = () => {
     if (!canOrder) return;
@@ -75,14 +89,31 @@ export function ProductDetailClient({ product, reviews }: ProductDetailProps) {
 
       <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
         {/* Product Visual */}
-        <div className="aspect-square w-full rounded-2xl border border-caramel/20 bg-gradient-to-br from-cream to-softbeige p-8 flex flex-col items-center justify-center text-center shadow-sm">
-          <div className="flex h-28 w-28 items-center justify-center rounded-3xl bg-white shadow-md border border-caramel/20 text-chocolate mb-4">
-            <CakeSlice className="h-16 w-16 text-caramel" />
-          </div>
-          <span className="rounded-full bg-caramel/10 border border-caramel/30 px-3.5 py-1 text-xs font-semibold text-chocolate">
-            {product.variant || product.product_categories?.name || "Bakery"}
-          </span>
-          <p className="mt-2 text-xs text-mutedbrown">Dipanggang Homemade oleh Bites Numi</p>
+        <div className="aspect-square w-full rounded-2xl border border-caramel/20 bg-gradient-to-br from-cream to-cream-dark p-8 flex flex-col items-center justify-center text-center shadow-sm">
+          {product.image_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={product.image_url}
+              alt={product.name}
+              className="h-full w-full rounded-xl object-cover"
+            />
+          ) : (
+            <>
+              <div className="flex h-28 w-28 items-center justify-center rounded-3xl bg-white shadow-md border border-caramel/20 text-chocolate mb-4">
+                {isCookies ? (
+                  <Cookie className="h-16 w-16 text-caramel" />
+                ) : (
+                  <CakeSlice className="h-16 w-16 text-caramel" />
+                )}
+              </div>
+              <span className="rounded-full bg-caramel/10 border border-caramel/30 px-3.5 py-1 text-xs font-semibold text-chocolate">
+                {product.variant || product.product_categories?.name || "Menu"}
+              </span>
+              <p className="mt-2 text-xs text-mutedbrown">
+                Dibuat homemade oleh Nomibites
+              </p>
+            </>
+          )}
         </div>
 
         {/* Product Info & Order Action */}
@@ -90,7 +121,7 @@ export function ProductDetailClient({ product, reviews }: ProductDetailProps) {
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <span className="text-xs uppercase tracking-wider text-mutedbrown font-semibold">
-                {product.product_categories?.name || "Brownies"}
+                {product.product_categories?.name || "Menu Satuan"}
               </span>
               {avgRating && (
                 <div className="flex items-center gap-1 rounded bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700 border border-amber-200">
@@ -106,7 +137,7 @@ export function ProductDetailClient({ product, reviews }: ProductDetailProps) {
 
             <div className="flex items-baseline gap-3">
               <span className="font-display text-3xl font-bold text-chocolate">
-                {product.selling_price > 0 ? formatIDR(product.selling_price) : "Harga Sedang Dihitung"}
+                {hasPrice ? formatIDR(product.selling_price) : "Harga menyusul"}
               </span>
               {isOutOfStock ? (
                 <span className="rounded-full bg-rose-100 border border-rose-200 px-3 py-0.5 text-xs font-bold text-rose-800">
@@ -125,58 +156,98 @@ export function ProductDetailClient({ product, reviews }: ProductDetailProps) {
 
             <p className="text-sm text-charcoal/80 leading-relaxed pt-2">
               {product.description ||
-                "Varian dessert istimewa dari Bites Numi. Dibuat dengan takaran resep seimbang dan bahan-bahan pilihan Toko Sri Rejeki Banyumanik."}
+                "Camilan manis homemade dari Nomibites — dibuat fresh dalam batch kecil dengan bahan pilihan."}
             </p>
+
+            {!hasPrice && (
+              <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <span>
+                  Harga menu ini masih dalam tahap perhitungan (sekitar belasan
+                  ribu rupiah). Hubungi admin lewat WhatsApp untuk info harga
+                  terbaru.
+                </span>
+              </div>
+            )}
 
             <div className="rounded-xl border border-caramel/20 bg-cream/40 p-4 text-xs space-y-1.5">
               <p className="font-semibold text-chocolate flex items-center gap-1.5">
-                <Store className="h-4 w-4 text-caramel" /> Tersedia juga di Kantin FEB UNDIP
+                <Store className="h-4 w-4 text-caramel" /> Pickup & antar area kampus
               </p>
               <p className="text-mutedbrown">
-                Bisa dibeli langsung di etalase kantin kampus selama persediaan konsinyasi hari itu masih ada.
+                Bisa diambil di Tembalang atau diantar sekitar kampus. Pesan
+                lewat website atau WhatsApp admin.
               </p>
             </div>
           </div>
 
           {/* Action box */}
           <div className="rounded-2xl border border-caramel/20 bg-white p-5 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-charcoal">Jumlah Pesanan:</span>
-              <div className="flex items-center rounded-lg border border-caramel/30 bg-cream/30 p-1">
-                <button
-                  onClick={() => setQty(Math.max(1, qty - 1))}
-                  className="rounded p-1 text-chocolate hover:bg-cream transition disabled:opacity-40"
-                  disabled={qty <= 1 || isOutOfStock}
-                >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <span className="w-12 text-center text-sm font-bold text-chocolate">{isOutOfStock ? 0 : qty}</span>
-                <button
-                  onClick={() => setQty(Math.min(stock > 0 ? stock : 1, qty + 1))}
-                  className="rounded p-1 text-chocolate hover:bg-cream transition disabled:opacity-40"
-                  disabled={qty >= stock || isOutOfStock}
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
+            {hasPrice && (
+              <>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-charcoal">Jumlah Pesanan:</span>
+                  <div className="flex items-center rounded-lg border border-caramel/30 bg-cream/30 p-1">
+                    <button
+                      onClick={() => setQty(Math.max(1, qty - 1))}
+                      className="rounded p-1 text-chocolate hover:bg-cream transition disabled:opacity-40"
+                      disabled={qty <= 1 || isOutOfStock}
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <span className="w-12 text-center text-sm font-bold text-chocolate">
+                      {isOutOfStock ? 0 : qty}
+                    </span>
+                    <button
+                      onClick={() => setQty(Math.min(stock > 0 ? stock : 1, qty + 1))}
+                      className="rounded p-1 text-chocolate hover:bg-cream transition disabled:opacity-40"
+                      disabled={qty >= stock || isOutOfStock}
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
 
-            <div className="flex items-center justify-between border-t border-cream-dark pt-3">
-              <span className="text-xs text-mutedbrown">Total:</span>
-              <span className="font-display text-xl font-bold text-chocolate">
-                {product.selling_price > 0 && !isOutOfStock ? formatIDR(product.selling_price * qty) : "-"}
-              </span>
-            </div>
+                <div className="flex items-center justify-between border-t border-cream-dark pt-3">
+                  <span className="text-xs text-mutedbrown">Total:</span>
+                  <span className="font-display text-xl font-bold text-chocolate">
+                    {hasPrice && !isOutOfStock ? formatIDR(product.selling_price * qty) : "-"}
+                  </span>
+                </div>
+              </>
+            )}
 
-            <Button
-              size="lg"
-              className={`w-full gap-2 ${isOutOfStock ? "bg-mutedbrown/20 text-mutedbrown cursor-not-allowed hover:bg-mutedbrown/20" : ""}`}
-              disabled={!canOrder}
-              onClick={handleAddToCart}
-            >
-              <ShoppingCart className="h-5 w-5" />
-              {isOutOfStock ? "Stok Produk Habis" : canOrder ? "Tambahkan ke Keranjang" : "Belum Dapat Dipesan"}
-            </Button>
+            {hasPrice ? (
+              <Button
+                size="lg"
+                className={`w-full gap-2 ${
+                  isOutOfStock
+                    ? "bg-mutedbrown/20 text-mutedbrown cursor-not-allowed hover:bg-mutedbrown/20"
+                    : ""
+                }`}
+                disabled={!canOrder}
+                onClick={handleAddToCart}
+              >
+                <ShoppingCart className="h-5 w-5" />
+                {isOutOfStock
+                  ? "Stok Produk Habis"
+                  : canOrder
+                    ? "Tambahkan ke Keranjang"
+                    : "Belum Dapat Dipesan"}
+              </Button>
+            ) : (
+              <a
+                href={waAskUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full"
+              >
+                <Button size="lg" className="w-full gap-2">
+                  <MessageCircle className="h-5 w-5" />
+                  Tanya Harga via WhatsApp
+                </Button>
+              </a>
+            )}
           </div>
         </div>
       </div>
@@ -215,7 +286,7 @@ export function ProductDetailClient({ product, reviews }: ProductDetailProps) {
                   </p>
                 </div>
                 <p className="mt-3 border-t border-cream-dark pt-2 text-xs font-semibold text-chocolate">
-                  {r.profiles?.full_name || "Pelanggan Bites Numi"}
+                  {r.profiles?.full_name || "Pelanggan Nomibites"}
                 </p>
               </Card>
             ))}

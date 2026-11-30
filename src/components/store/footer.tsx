@@ -26,8 +26,8 @@ export function StoreFooter({ settings = {} }: StoreFooterProps) {
               &quot;Sweet Moments, Baked with Love.&quot;
             </p>
             <p className="text-xs text-cream/70 max-w-sm leading-relaxed">
-              Bisnis bakery UMKM Bites Numi menyajikan aneka dessert homemade seperti Fudge Brownies Choco Chip,
-              Fudge Brownies Oreo, dan Cookies lezat favorit mahasiswa FEB UNDIP dan warga Semarang.
+              Nomibites menyajikan fudge brownies dan cookies homemade dalam porsi
+              satuan — camilan manis untuk mahasiswa setelah jam kuliah.
             </p>
           </div>
 
@@ -98,14 +98,14 @@ export function StoreFooter({ settings = {} }: StoreFooterProps) {
                 <span>{address}</span>
               </div>
               <p className="pt-1 text-[11px] text-caramel">
-                ★ Tersedia langsung di Kantin FEB UNDIP
+                ★ Pickup Tembalang & antar area kampus
               </p>
             </div>
           </div>
         </div>
 
         <div className="mt-8 border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-cream/50 gap-2">
-          <p>© {new Date().getFullYear()} Nomibites • Bites Numi Bakery. Seluruh hak cipta dilindungi.</p>
+          <p>© {new Date().getFullYear()} Nomibites. Seluruh hak cipta dilindungi.</p>
           <p className="flex items-center gap-1">
             Made with <Heart className="h-3.5 w-3.5 text-caramel fill-caramel" /> for dessert lovers.
           </p>

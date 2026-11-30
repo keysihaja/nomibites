@@ -231,7 +231,7 @@ export function ContactClient({ settings, products, isLoggedIn }: ContactClientP
                   Bagikan Pengalaman Manismu
                 </h3>
                 <p className="text-xs text-mutedbrown mt-1">
-                  Bagaimana rasa brownies dan cookies yang kamu coba? Masukanmu sangat berharga bagi Bites Numi.
+                  Bagaimana rasa brownies dan cookies yang kamu coba? Masukanmu sangat berharga bagi Nomibites.
                 </p>
               </div>
 

@@ -140,7 +140,62 @@ export const STATUS_STYLES: Record<string, string> = {
   inactive: "bg-gray-200 text-gray-700",
 };
 
+const STATUS_TRANSLATIONS: Record<string, string> = {
+  // orders
+  pending: "Menunggu Konfirmasi",
+  confirmed: "Dikonfirmasi",
+  processing: "Diproses",
+  ready: "Siap Diambil",
+  completed: "Selesai",
+  cancelled: "Dibatalkan",
+  // payments
+  unpaid: "Belum Bayar",
+  paid: "Lunas",
+  refunded: "Dikembalikan (Refund)",
+  // production
+  draft: "Draf",
+  planned: "Direncanakan",
+  in_progress: "Sedang Berjalan",
+  // procurement
+  requested: "Diajukan",
+  ordered: "Dipesan",
+  partially_received: "Diterima Sebagian",
+  received: "Diterima Penuh",
+  // consignment
+  prepared: "Disiapkan",
+  deposited: "Dititipkan",
+  partially_sold: "Terjual Sebagian",
+  sold_out: "Habis Terjual",
+  settled: "Selesai",
+  returned: "Diretur",
+  // complaints
+  new: "Baru",
+  in_review: "Ditinjau",
+  responded: "Dibalas",
+  resolved: "Terselesaikan",
+  // movements & inventory
+  in: "Masuk (In)",
+  out: "Keluar (Out)",
+  adjustment: "Penyesuaian (Opname)",
+  raw_material: "Bahan Baku",
+  finished_goods: "Produk Jadi",
+  production: "Produksi",
+  production_reversal: "Batal Produksi",
+  order: "Pesanan Penjualan",
+  order_release: "Batal Pesanan",
+  consignment_deposit: "Titip Kantin",
+  consignment_return: "Retur Kantin",
+  purchase: "Pembelian Bahan",
+  opname: "Stock Opname",
+  manual: "Penyesuaian Manual",
+  active: "Aktif",
+  inactive: "Nonaktif",
+};
+
 export function humanizeStatus(status: string | null | undefined): string {
   if (!status) return "-";
+  if (STATUS_TRANSLATIONS[status]) {
+    return STATUS_TRANSLATIONS[status];
+  }
   return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }

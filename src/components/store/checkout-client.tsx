@@ -32,9 +32,14 @@ interface CheckoutClientProps {
     address?: string | null;
   } | null;
   settings: Record<string, string>;
+  authRequired?: boolean;
 }
 
-export function CheckoutClient({ user, settings }: CheckoutClientProps) {
+export function CheckoutClient({
+  user,
+  settings,
+  authRequired = false,
+}: CheckoutClientProps) {
   const router = useRouter();
   const { items, subtotal, clearCart } = useCart();
   const { toast } = useToast();
@@ -91,7 +96,7 @@ export function CheckoutClient({ user, settings }: CheckoutClientProps) {
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
+    if (authRequired && !user) {
       toast({
         title: "Silakan Masuk",
         description: "Anda perlu masuk atau mendaftar akun agar pesanan tersimpan ke akun Anda.",
@@ -135,7 +140,7 @@ export function CheckoutClient({ user, settings }: CheckoutClientProps) {
   if (orderResult) {
     const waNumber = settings.contact_whatsapp?.replace(/[^0-9]/g, "") || "";
     const waMsg = encodeURIComponent(
-      `Halo Bites Numi, saya telah membuat pesanan baru dengan No: ${orderResult.orderNumber} senilai ${formatIDR(orderResult.totalAmount)}. Mohon konfirmasinya ya!`
+      `Halo Nomibites, saya telah membuat pesanan baru dengan No: ${orderResult.orderNumber} senilai ${formatIDR(orderResult.totalAmount)}. Mohon konfirmasinya ya!`
     );
 
     return (
@@ -170,7 +175,7 @@ export function CheckoutClient({ user, settings }: CheckoutClientProps) {
                 {settings.bank_account_number || "(Hubungi Admin via WhatsApp)"}
               </span>
             </p>
-            <p><strong>Atas Nama:</strong> {settings.bank_account_holder || "Bites Numi"}</p>
+            <p><strong>Atas Nama:</strong> {settings.bank_account_holder || "Nomibites"}</p>
           </div>
 
           <p className="text-[11px] text-mutedbrown italic">
@@ -193,11 +198,13 @@ export function CheckoutClient({ user, settings }: CheckoutClientProps) {
             </a>
           )}
 
-          <Link href="/account" className="w-full sm:w-auto">
-            <Button variant="secondary" className="w-full">
-              Lihat Riwayat di Akun Saya
-            </Button>
-          </Link>
+          {user && (
+            <Link href="/account" className="w-full sm:w-auto">
+              <Button variant="secondary" className="w-full">
+                Lihat Riwayat di Akun Saya
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
     );
@@ -228,7 +235,20 @@ export function CheckoutClient({ user, settings }: CheckoutClientProps) {
             <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 flex items-start gap-2">
               <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
               <span>
-                Anda belum login. <Link href="/login?next=/checkout" className="font-bold underline">Masuk atau Daftar</Link> agar pesanan otomatis terhubung ke riwayat akun Anda.
+                {authRequired ? (
+                  <>
+                    Anda belum login.{" "}
+                    <Link href="/login?next=/checkout" className="font-bold underline">
+                      Masuk atau Daftar
+                    </Link>{" "}
+                    agar pesanan otomatis terhubung ke riwayat akun Anda.
+                  </>
+                ) : (
+                  <>
+                    Pesanan bisa dibuat tanpa akun. Isi nama dan nomor WhatsApp
+                    yang aktif, lalu konfirmasi ke admin setelah checkout.
+                  </>
+                )}
               </span>
             </div>
           )}
@@ -253,10 +273,9 @@ export function CheckoutClient({ user, settings }: CheckoutClientProps) {
             </Field>
           </div>
 
-          <Field label="Alamat Email" required>
+          <Field label="Alamat Email" hint="Opsional — untuk konfirmasi pesanan">
             <Input
               type="email"
-              required
               placeholder="email@example.com"
               value={form.customer_email}
               onChange={(e) => setForm({ ...form, customer_email: e.target.value })}

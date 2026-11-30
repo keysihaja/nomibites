@@ -1,5 +1,5 @@
-import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
+import { getStoreSettings } from "@/lib/menu/store";
 import { StoreNavbar } from "@/components/store/navbar";
 import { StoreFooter } from "@/components/store/footer";
 import { CheckoutClient } from "@/components/store/checkout-client";
@@ -8,14 +8,15 @@ export const metadata = { title: "Checkout Pesanan" };
 export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage() {
-  const user = await getCurrentUser();
-  const supabase = createClient();
-  const { data: settingsRows } = await supabase.from("site_settings").select("*");
+  const [user, settings] = await Promise.all([
+    getCurrentUser(),
+    getStoreSettings(),
+  ]);
 
-  const settingsMap: Record<string, string> = {};
-  for (const row of settingsRows ?? []) {
-    settingsMap[row.key] = row.value ?? "";
-  }
+  const authRequired = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-cream text-charcoal">
@@ -55,12 +56,13 @@ export default async function CheckoutPage() {
                   }
                 : null
             }
-            settings={settingsMap}
+            settings={settings}
+            authRequired={authRequired}
           />
         </div>
       </main>
 
-      <StoreFooter settings={settingsMap} />
+      <StoreFooter settings={settings} />
     </div>
   );
 }
