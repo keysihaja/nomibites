@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 
 function connectionString() {
+  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
   const raw = readFileSync(".env.local", "utf8");
   const match = raw.match(/^DATABASE_URL="?(.+?)"?$/m);
   if (!match) throw new Error("DATABASE_URL not found in .env.local");

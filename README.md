@@ -7,7 +7,7 @@
 [![Next.js](https://img.shields.io/badge/Next.js-14.2.13-black?style=flat&logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue?style=flat&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=flat&logo=supabase)](https://supabase.com/)
+[![Neon](https://img.shields.io/badge/Neon-PostgreSQL-00E599?style=flat&logo=postgresql)](https://neon.tech/)
 
 ---
 
@@ -112,7 +112,7 @@ Karakteristik operasional yang diintegrasikan dalam Nomibites:
 ### 1. Prasyarat
 *   **Node.js**: Versi LTS (v18, v20, atau v22+)
 *   **Git**
-*   Akun **Supabase** (Free Tier mendukung penuh sistem ini)
+*   Database **Neon Postgres** (Free Tier mendukung penuh sistem ini). Supabase bersifat opsional dan hanya dipakai bila login pelanggan diaktifkan.
 
 ### 2. Kloning Repositori
 ```bash
@@ -130,20 +130,26 @@ Salin berkas `.env.example` menjadi `.env.local`:
 ```bash
 cp .env.example .env.local
 ```
-Lengkapi isian berikut dari Dashboard Supabase (*Project Settings > API*):
+Isi connection string Neon dari *Dashboard Neon > Connection Details*:
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
+Login pelanggan bersifat opsional. Biarkan `NEXT_PUBLIC_SUPABASE_URL` dan
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` kosong untuk mengaktifkan checkout tanpa akun
+(tamu). Bila keduanya diisi, `/checkout` dan `/account` mewajibkan login.
 
-### 5. Eksekusi Skema Database (Supabase)
-Jalankan berkas migrasi SQL secara berurutan di **Supabase SQL Editor**:
+### 5. Eksekusi Skema Database (Neon Postgres)
+Jalankan berkas migrasi SQL secara berurutan di **Neon SQL Editor**:
 1. `supabase/migrations/0001_core_schema.sql` (Skema tabel, relasi, tipe ENUM)
 2. `supabase/migrations/0002_business_functions.sql` (Fungsi transaksi atomik & pencegahan duplikasi)
 3. `supabase/migrations/0003_rls.sql` (Row Level Security & proteksi hak akses)
 4. `supabase/migrations/0004_seed.sql` (Kategori dan data awal Nomibites)
+
+Setelah skema dibuat, sinkronkan menu satuan dan pengaturan toko:
+```bash
+node scripts/seed-menu.mjs
+```
 
 ### 6. Menjalankan Server Development
 ```bash

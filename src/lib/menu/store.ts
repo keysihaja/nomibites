@@ -276,6 +276,22 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/**
+ * Build a readable slug from the menu name and variant, avoiding duplicated
+ * words (e.g. "Fudge Brownies Choco Chip" + "Choco Chip" stays unchanged).
+ */
+function menuSlug(name: string, variant: string): string {
+  const words = `${name} ${variant}`.split(/\s+/).filter(Boolean);
+  const seen = new Set<string>();
+  const unique = words.filter((word) => {
+    const key = word.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return slugify(unique.join(" "));
+}
+
 function uuidOrNull(value: string | null): string | null {
   if (!value) return null;
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
@@ -301,9 +317,7 @@ export async function saveMenuItem(
   }
 
   const categoryId = uuidOrNull(input.category_id);
-  const slug = slugify(
-    `${input.name}${input.variant ? ` ${input.variant}` : ""}`
-  );
+  const slug = menuSlug(input.name, input.variant);
 
   try {
     if (input.id) {
@@ -318,7 +332,6 @@ export async function saveMenuItem(
           min_stock = ${input.min_stock},
           is_available = ${input.is_available},
           image_url = ${input.image_url},
-          slug = ${slug},
           updated_at = now()
         where id = ${input.id}::uuid
       `;

@@ -10,7 +10,18 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if ((path.startsWith("/account") || path === "/checkout") && !signedIn) {
+  // Checkout only requires a real Supabase login. When Supabase auth is not
+  // configured (the current Neon-only setup), guests can order directly.
+  const supabaseAuthConfigured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+
+  if (
+    (path.startsWith("/account") ||
+      (path === "/checkout" && supabaseAuthConfigured)) &&
+    !signedIn
+  ) {
     const url = new URL("/login", request.url);
     url.searchParams.set("next", path);
     return NextResponse.redirect(url);
