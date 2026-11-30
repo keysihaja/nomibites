@@ -250,7 +250,7 @@ export async function getProductDetail(
         select p.*, c.name as category_name
         from public.products p
         left join public.product_categories c on c.id = p.category_id
-        where p.id::text = ${id}
+        where p.id::text = ${id} or p.slug = ${id}
         limit 1
       `) as Record<string, unknown>[];
 
