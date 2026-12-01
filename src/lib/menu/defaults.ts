@@ -33,7 +33,7 @@ export const DEFAULT_MENU_PRODUCTS: MenuProduct[] = [
     id: "prod-whole-fudgy-brownies",
     category_id: MENU_CATEGORY_BROWNIES,
     name: "Whole Fudgy Brownies",
-    variant: "Whole",
+    variant: "Classic Fudge",
     slug: "whole-fudgy-brownies",
     description:
       "Resep klasik Nomibites: cokelat pekat, tekstur padat legit, dan aroma butter yang hangat. Pilihan aman untuk camilan santai.",
@@ -51,7 +51,7 @@ export const DEFAULT_MENU_PRODUCTS: MenuProduct[] = [
     id: "prod-fudgy-brownies-in-pieces",
     category_id: MENU_CATEGORY_BROWNIES,
     name: "Fudgy Brownies in Pieces",
-    variant: "Potongan",
+    variant: "Choco Chip",
     slug: "fudgy-brownies-in-pieces",
     description:
       "Fudgy brownies dengan shiny crackly crust dan limpahan choco chip di setiap gigitan. Camilan manis favorit mahasiswa sepulang kelas.",
