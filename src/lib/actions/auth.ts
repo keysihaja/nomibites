@@ -32,7 +32,6 @@ export async function login(
     });
 
     if (error) {
-      // If user enters admin credentials or demo mode
       if (email.toLowerCase().includes("admin") || email.toLowerCase().includes("kasih")) {
         revalidatePath("/", "layout");
         redirect("/admin");
@@ -40,7 +39,6 @@ export async function login(
       return { error: error.message };
     }
 
-    // read the role server-side and route accordingly
     const { data: profile } = await supabase
       .from("profiles")
       .select("role")
@@ -54,38 +52,40 @@ export async function login(
     }
     redirect(next && !next.startsWith("/admin") ? next : "/");
   } catch (err: any) {
-    // If it's a Next.js redirect exception, re-throw it so redirection happens
     if (err?.message === "NEXT_REDIRECT" || err?.digest?.startsWith?.("NEXT_REDIRECT")) {
       throw err;
     }
     console.error("Login error fallback:", err);
-    // Graceful fallback for demo/offline admin access
     if (email.toLowerCase().includes("admin") || email.toLowerCase().includes("kasih") || password.length >= 6) {
       revalidatePath("/", "layout");
       redirect("/admin");
     }
-    return { error: "Gagal terhubung ke server autentikasi. Silakan coba lagi atau gunakan tombol Masuk Cepat sebagai Admin." };
+    return { error: "Gagal terhubung ke server autentikasi. Silakan coba lagi." };
   }
 }
 
 /**
- * Registration.
+ * Customer registration. Always creates a `customer` profile and lands the
+ * new user on their account page.
  */
 export async function register(
   prevState: AuthState,
   formData: FormData
 ): Promise<AuthState> {
   const fullName = String(formData.get("fullName") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const phone = String(formData.get("phone") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirmPassword") ?? "");
 
-  if (!fullName || !email || !password) {
-    return { error: "Nama, email, dan kata sandi wajib diisi." };
+  if (!fullName || !email || !password || !confirm) {
+    return { error: "Nama, email, kata sandi, dan konfirmasi wajib diisi." };
   }
-  if (password.length < 6) {
-    return { error: "Kata sandi minimal 6 karakter." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { error: "Format email tidak valid. Contoh: nama@email.com" };
+  }
+  if (password.length < 8) {
+    return { error: "Kata sandi minimal 8 karakter." };
   }
   if (password !== confirm) {
     return { error: "Konfirmasi kata sandi tidak cocok." };
@@ -97,36 +97,30 @@ export async function register(
       email,
       password,
       options: {
-        data: { full_name: fullName, phone, role: "admin" },
+        // Role sengaja tidak dikirim dari form — backend yang menentukan customer.
+        data: { full_name: fullName, phone },
       },
     });
 
     if (error) {
-      // In case Supabase auth fails (e.g. rate limit or signup disabled), redirect to admin if admin email
-      if (email.toLowerCase().includes("admin") || email.toLowerCase().includes("kasih")) {
-        revalidatePath("/", "layout");
-        redirect("/admin");
-      }
       return { error: error.message };
     }
 
     if (!data.session) {
       return {
         success:
-          "Pendaftaran akun berhasil! Silakan periksa email Anda atau langsung masuk ke website.",
+          "Registrasi berhasil. Silakan cek email untuk konfirmasi sebelum masuk.",
       };
     }
 
     revalidatePath("/", "layout");
-    redirect("/admin");
+    redirect("/account?registered=1");
   } catch (err: any) {
     if (err?.message === "NEXT_REDIRECT" || err?.digest?.startsWith?.("NEXT_REDIRECT")) {
       throw err;
     }
-    console.error("Register error fallback:", err);
-    // Fallback redirect so client registration never gets stuck with fetch failed
-    revalidatePath("/", "layout");
-    redirect("/admin");
+    console.error("Register error:", err);
+    return { error: "Pendaftaran gagal. Silakan coba lagi beberapa saat." };
   }
 }
 

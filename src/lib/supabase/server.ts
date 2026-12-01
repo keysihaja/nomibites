@@ -392,15 +392,22 @@ const auth = {
       const { rows } = await query<any>(
         `insert into auth.users (email, password_hash, raw_user_meta_data)
          values ($1, crypt($2, gen_salt('bf')), jsonb_build_object('full_name', $3, 'phone', $4))
-         on conflict (email) do update set password_hash = crypt($2, gen_salt('bf'))
+         on conflict (email) do nothing
          returning id, email`,
         [email, password, fullName, phone]
       );
       const user = rows[0];
+      if (!user) {
+        return {
+          data: { user: null, session: null },
+          error: { message: "Email sudah terdaftar. Silakan masuk." },
+        };
+      }
+      // Role is forced to customer here; form input can never escalate to admin.
       await query(
         `insert into public.profiles (id, full_name, phone, role)
          values ($1, $2, $3, 'customer')
-         on conflict (id) do update set full_name = $2, phone = coalesce($3, profiles.phone)`,
+         on conflict (id) do nothing`,
         [user.id, fullName, phone],
         user.id
       );

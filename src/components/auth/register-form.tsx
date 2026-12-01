@@ -5,7 +5,7 @@ import Link from "next/link";
 import { register } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
-import { CakeSlice, ShieldCheck } from "lucide-react";
+import { CakeSlice } from "lucide-react";
 
 type State = { error?: string; success?: string };
 
@@ -13,7 +13,7 @@ function SubmitBtn() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" className="w-full bg-chocolate hover:bg-chocolate/90 text-white" disabled={pending}>
-      {pending ? "Mendaftarkan Akun..." : "Daftar Akun Baru"}
+      {pending ? "Membuat akun..." : "Daftar Pelanggan"}
     </Button>
   );
 }
@@ -31,7 +31,7 @@ export default function RegisterForm() {
           </span>
         </Link>
         <p className="mt-2 text-sm text-mutedbrown">
-          Daftar akun pemilik / admin Nomibites
+          Buat akun pelanggan untuk memesan lebih mudah
         </p>
       </div>
 
@@ -48,35 +48,42 @@ export default function RegisterForm() {
         )}
         <form action={formAction} className="space-y-4">
           <Field label="Nama Lengkap" required>
-            <Input name="fullName" placeholder="Kasih Rhafa Caroline" required />
+            <Input name="fullName" placeholder="Nama kamu" autoComplete="name" required />
           </Field>
           <Field label="Alamat Email" required>
-            <Input type="email" name="email" placeholder="kashavlin@gmail.com" required />
+            <Input
+              type="email"
+              name="email"
+              placeholder="nama@email.com"
+              autoComplete="email"
+              required
+            />
           </Field>
-          <Field label="Nomor WhatsApp / HP" hint="Untuk koordinasi bisnis & pesanan">
-            <Input name="phone" placeholder="0812-3998-2218" />
+          <Field label="Nomor WhatsApp / HP" hint="Opsional, untuk koordinasi pesanan">
+            <Input name="phone" placeholder="0812-3998-2218" autoComplete="tel" />
           </Field>
-          <Field label="Kata Sandi" required hint="Minimal 6 karakter">
-            <Input type="password" name="password" required minLength={6} placeholder="••••••••" />
+          <Field label="Kata Sandi" required hint="Minimal 8 karakter">
+            <Input
+              type="password"
+              name="password"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              placeholder="••••••••"
+            />
           </Field>
           <Field label="Konfirmasi Kata Sandi" required>
-            <Input type="password" name="confirmPassword" required minLength={6} placeholder="••••••••" />
+            <Input
+              type="password"
+              name="confirmPassword"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              placeholder="••••••••"
+            />
           </Field>
           <SubmitBtn />
         </form>
-
-        <div className="mt-4 pt-4 border-t border-cream-dark">
-          <Link href="/admin">
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full border-caramel/40 text-chocolate hover:bg-cream text-xs gap-1.5"
-            >
-              <ShieldCheck className="h-4 w-4 text-caramel" />
-              Buka Langsung Panel Admin (Mode Client / Demo)
-            </Button>
-          </Link>
-        </div>
 
         <p className="mt-4 text-center text-xs text-mutedbrown">
           Sudah memiliki akun?{" "}
