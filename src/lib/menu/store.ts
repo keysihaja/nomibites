@@ -147,9 +147,18 @@ export async function getStorefrontData(): Promise<StorefrontData> {
       ]);
 
     const products = (productRows as Record<string, unknown>[]).map(mapProduct);
-    const categories = (categoryRows as Record<string, unknown>[]).map(
-      mapCategory
-    );
+    // Tampilkan hanya kategori yang benar-benar dipakai produk aktif, supaya
+    // filter katalog tidak menampilkan kategori kosong.
+    const categories = (categoryRows as Record<string, unknown>[])
+      .map(mapCategory)
+      .filter((category) =>
+        products.some(
+          (product) =>
+            product.category_id === category.id ||
+            product.product_categories?.name?.toLowerCase() ===
+              category.name.toLowerCase()
+        )
+      );
 
     const settings: Record<string, string> = { ...DEFAULT_SITE_SETTINGS };
     for (const row of settingsRows as { key: string; value: string | null }[]) {
