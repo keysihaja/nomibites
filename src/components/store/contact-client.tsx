@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Field, Textarea, Select } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { submitFeedback, submitComplaint } from "@/lib/actions/crm";
+import { getInstagramUrl, getInstagramUsername } from "@/lib/contact";
 import type { Product } from "@/types/database";
 
 interface ContactClientProps {
@@ -42,7 +43,7 @@ export function ContactClient({ settings, products, isLoggedIn }: ContactClientP
   const [sendingComplaint, setSendingComplaint] = React.useState(false);
 
   const whatsapp = settings.contact_whatsapp || "";
-  const instagram = settings.contact_instagram || "";
+  const instagram = getInstagramUsername(settings);
   const address = settings.contact_address || "Tembalang, Semarang (Dekat Kampus UNDIP)";
   const storeNote = settings.store_note || "Tersedia juga di etalase Kantin FEB UNDIP setiap hari kuliah.";
 
@@ -148,21 +149,17 @@ export function ContactClient({ settings, products, isLoggedIn }: ContactClientP
               <p className="text-xs text-mutedbrown">Update menu & promo harian</p>
             </div>
           </div>
-          <p className="text-sm font-semibold text-charcoal">
-            {instagram ? `@${instagram.replace("@", "")}` : "(Akun Instagram diatur di Settings)"}
-          </p>
-          {instagram && (
-            <a
-              href={`https://instagram.com/${instagram.replace("@", "")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block pt-1"
-            >
-              <Button variant="secondary" size="sm" className="gap-2">
-                Kunjungi Instagram
-              </Button>
-            </a>
-          )}
+          <p className="text-sm font-semibold text-charcoal">@{instagram}</p>
+          <a
+            href={getInstagramUrl(instagram)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block pt-1"
+          >
+            <Button variant="secondary" size="sm" className="gap-2">
+              Kunjungi Instagram
+            </Button>
+          </a>
         </Card>
 
         {/* Location & Kantin FEB Card */}
