@@ -137,7 +137,9 @@ export function AccountClient({
             <User className="h-8 w-8 text-caramel" />
           </div>
           <div>
-            <h3 className="font-display text-lg font-bold text-chocolate">{profile.full_name}</h3>
+            <h3 className="font-display text-lg font-bold text-chocolate break-words">
+              {profile.full_name || "Pelanggan Nomibites"}
+            </h3>
             <p className="text-xs text-mutedbrown">Pelanggan Nomibites</p>
           </div>
 
@@ -191,7 +193,7 @@ export function AccountClient({
       </div>
 
       {/* Main Content Area */}
-      <div className="md:col-span-8">
+      <div className="md:col-span-8 min-w-0">
         {/* TAB 1: ORDERS */}
         {tab === "orders" && (
           <div className="space-y-4">
@@ -267,14 +269,14 @@ export function AccountClient({
                           </>
                         ) : (
                           <>
-                            Lihat Rincian Item ({ord.order_items.length}) <ChevronDown className="h-3.5 w-3.5" />
+                            Lihat Rincian Item ({(ord.order_items ?? []).length}) <ChevronDown className="h-3.5 w-3.5" />
                           </>
                         )}
                       </button>
 
                       {isExpanded && (
                         <div className="mt-2 rounded-lg bg-cream/40 p-3 text-xs space-y-1.5 border border-caramel/10">
-                          {ord.order_items.map((it) => (
+                          {(ord.order_items ?? []).map((it) => (
                             <div key={it.id} className="flex justify-between">
                               <span>
                                 {it.quantity}x {it.product_name}

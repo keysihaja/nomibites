@@ -9,7 +9,11 @@ import type { Profile, Order, Product, Feedback, Complaint } from "@/types/datab
 export const metadata = { title: "Akun Pelanggan" };
 export const dynamic = "force-dynamic";
 
-export default async function AccountPage() {
+interface AccountPageProps {
+  searchParams?: { registered?: string };
+}
+
+export default async function AccountPage({ searchParams }: AccountPageProps) {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login?next=/account");
@@ -39,6 +43,27 @@ export default async function AccountPage() {
       supabase.from("site_settings").select("*"),
     ]);
 
+  // Surface database problems through the route error boundary instead of
+  // rendering a broken account page with null data.
+  const queryError =
+    profileRes.error ||
+    ordersRes.error ||
+    feedbackRes.error ||
+    complaintsRes.error ||
+    productsRes.error ||
+    settingsRes.error;
+  if (queryError) {
+    throw new Error(`Gagal memuat data akun: ${queryError.message}`);
+  }
+
+  // getCurrentUser() already resolves the profile; use it as a safe fallback
+  // when the direct profile lookup returns no row for an older account.
+  const profile: Profile = (profileRes.data as Profile | null) ?? user;
+  const orders = (((ordersRes.data as any[]) ?? []) as Order[]).map((order) => ({
+    ...order,
+    order_items: (order as any).order_items ?? [],
+  }));
+
   const settingsRows = settingsRes.data ?? [];
   const settingsMap: Record<string, string> = {};
   for (const row of settingsRows) {
@@ -67,9 +92,16 @@ export default async function AccountPage() {
             </p>
           </div>
 
+          {searchParams?.registered === "1" && (
+            <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+              <strong>Akun pelanggan berhasil dibuat.</strong> Selamat datang di Nomibites!
+              Profil dan riwayat pesanan Anda kini tersimpan di akun ini.
+            </div>
+          )}
+
           <AccountClient
-            profile={profileRes.data as Profile}
-            orders={(ordersRes.data as any[]) ?? []}
+            profile={profile}
+            orders={orders}
             feedbackList={(feedbackRes.data as Feedback[]) ?? []}
             complaints={(complaintsRes.data as Complaint[]) ?? []}
             products={(productsRes.data as Product[]) ?? []}
