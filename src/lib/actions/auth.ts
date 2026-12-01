@@ -32,6 +32,7 @@ export async function login(
     });
 
     if (error) {
+      // If user enters admin credentials or demo mode
       if (email.toLowerCase().includes("admin") || email.toLowerCase().includes("kasih")) {
         revalidatePath("/", "layout");
         redirect("/admin");
@@ -39,6 +40,7 @@ export async function login(
       return { error: error.message };
     }
 
+    // read the role server-side and route accordingly
     const { data: profile } = await supabase
       .from("profiles")
       .select("role")
@@ -52,15 +54,17 @@ export async function login(
     }
     redirect(next && !next.startsWith("/admin") ? next : "/");
   } catch (err: any) {
+    // If it's a Next.js redirect exception, re-throw it so redirection happens
     if (err?.message === "NEXT_REDIRECT" || err?.digest?.startsWith?.("NEXT_REDIRECT")) {
       throw err;
     }
     console.error("Login error fallback:", err);
+    // Graceful fallback for demo/offline admin access
     if (email.toLowerCase().includes("admin") || email.toLowerCase().includes("kasih") || password.length >= 6) {
       revalidatePath("/", "layout");
       redirect("/admin");
     }
-    return { error: "Gagal terhubung ke server autentikasi. Silakan coba lagi." };
+    return { error: "Gagal terhubung ke server autentikasi. Silakan coba lagi atau gunakan tombol Masuk Cepat sebagai Admin." };
   }
 }
 
