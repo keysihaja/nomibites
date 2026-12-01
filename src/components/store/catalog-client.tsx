@@ -41,8 +41,8 @@ export function CatalogClient({
   const [justAdded, setJustAdded] = React.useState<string | null>(null);
 
   const waNumber = whatsapp?.replace(/[^0-9]/g, "") || "6281239982218";
-  const waAskCookies = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    "Halo Nomibites! Saya mau tanya harga menu cookies."
+  const waAskPrice = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+    "Halo Nomibites! Saya mau tanya harga menu brownies."
   )}`;
 
   const filtered = React.useMemo(() => {
@@ -166,7 +166,7 @@ export function CatalogClient({
           <div className="relative w-full sm:max-w-sm">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mutedbrown" />
             <Input
-              placeholder="Cari brownies, cookies..."
+              placeholder="Cari brownies..."
               className="bg-white pl-9"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -290,8 +290,8 @@ export function CatalogClient({
                     {!hasPrice && (
                       <p className="mb-3 flex items-start gap-1.5 rounded-lg bg-amber-50 p-2 text-[11px] leading-relaxed text-amber-800">
                         <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                        Harga cookies masih dihitung (sekitar belasan ribu).
-                        Tanya admin untuk info terbaru.
+                        Harga belum ditentukan. Tanya admin lewat WhatsApp
+                        untuk info terbaru.
                       </p>
                     )}
 
@@ -326,7 +326,7 @@ export function CatalogClient({
                         </Button>
                       ) : (
                         <a
-                          href={waAskCookies}
+                          href={waAskPrice}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="w-full"
