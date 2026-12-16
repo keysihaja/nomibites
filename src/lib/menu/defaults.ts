@@ -9,6 +9,7 @@ import type { Product, ProductCategory } from "@/types/database";
  */
 
 export const MENU_CATEGORY_BROWNIES = "cat-brownies";
+export const MENU_CATEGORY_COOKIES = "cat-cookies";
 
 export const DEFAULT_CATEGORIES: ProductCategory[] = [
   {
@@ -18,26 +19,65 @@ export const DEFAULT_CATEGORIES: ProductCategory[] = [
     description: "Fudge brownies legit, dijual per potong (satuan).",
     created_at: new Date("2026-11-01T00:00:00Z").toISOString(),
   },
+  {
+    id: MENU_CATEGORY_COOKIES,
+    name: "Cookies",
+    slug: "cookies",
+    description: "Cookies homemade chewy, dijual per keping (satuan).",
+    created_at: new Date("2026-11-01T00:00:00Z").toISOString(),
+  },
 ];
 
 const now = new Date("2026-11-01T00:00:00Z").toISOString();
 
 export type MenuProduct = Product & { product_categories?: { name: string } | null };
 
-/**
- * Katalog public hanya dua produk. Harga dan deskripsi di bawah ini adalah
- * nilai yang sudah ada pada data sebelumnya (bukan nilai baru/rekaan).
- */
 export const DEFAULT_MENU_PRODUCTS: MenuProduct[] = [
   {
-    id: "prod-whole-fudgy-brownies",
+    id: "prod-fudge-choco-chip",
     category_id: MENU_CATEGORY_BROWNIES,
-    name: "Whole Fudgy Brownies",
+    name: "Fudge Brownies Choco Chip",
+    variant: "Choco Chip",
+    slug: "fudge-brownies-choco-chip",
+    description:
+      "Fudgy brownies dengan shiny crackly crust dan limpahan choco chip di setiap gigitan. Camilan manis favorit mahasiswa sepulang kelas.",
+    image_url: null,
+    selling_price: 35000,
+    stock_qty: 12,
+    min_stock: 3,
+    is_available: true,
+    is_active: true,
+    created_at: now,
+    updated_at: now,
+    product_categories: { name: "Brownies" },
+  },
+  {
+    id: "prod-fudge-oreo",
+    category_id: MENU_CATEGORY_BROWNIES,
+    name: "Fudge Brownies Oreo",
+    variant: "Oreo",
+    slug: "fudge-brownies-oreo",
+    description:
+      "Dark chocolate fudge yang pekat dan legit dengan topping biskuit Oreo renyah melimpah. Manisnya pas, nggak bikin enek.",
+    image_url: null,
+    selling_price: 38000,
+    stock_qty: 8,
+    min_stock: 3,
+    is_available: true,
+    is_active: true,
+    created_at: now,
+    updated_at: now,
+    product_categories: { name: "Brownies" },
+  },
+  {
+    id: "prod-fudge-classic",
+    category_id: MENU_CATEGORY_BROWNIES,
+    name: "Fudge Brownies Classic",
     variant: "Classic Fudge",
-    slug: "whole-fudgy-brownies",
+    slug: "fudge-brownies-classic",
     description:
       "Resep klasik Nomibites: cokelat pekat, tekstur padat legit, dan aroma butter yang hangat. Pilihan aman untuk camilan santai.",
-    image_url: "/images/whole-fudgy-brownies.jpeg",
+    image_url: null,
     selling_price: 33000,
     stock_qty: 6,
     min_stock: 3,
@@ -48,22 +88,40 @@ export const DEFAULT_MENU_PRODUCTS: MenuProduct[] = [
     product_categories: { name: "Brownies" },
   },
   {
-    id: "prod-fudgy-brownies-in-pieces",
-    category_id: MENU_CATEGORY_BROWNIES,
-    name: "Fudgy Brownies in Pieces",
+    id: "prod-cookies-choco-chip",
+    category_id: MENU_CATEGORY_COOKIES,
+    name: "Cookies Choco Chip",
     variant: "Choco Chip",
-    slug: "fudgy-brownies-in-pieces",
+    slug: "cookies-choco-chip",
     description:
-      "Fudgy brownies dengan shiny crackly crust dan limpahan choco chip di setiap gigitan. Camilan manis favorit mahasiswa sepulang kelas.",
-    image_url: "/images/fudgy-brownies-in-pieces.jpeg",
-    selling_price: 35000,
-    stock_qty: 12,
-    min_stock: 3,
+      "Cookies homemade dengan tepi crispy dan bagian tengah chewy, dipenuhi choco chip premium. Harga satuan masih dalam perhitungan.",
+    image_url: null,
+    selling_price: 0,
+    stock_qty: 20,
+    min_stock: 5,
     is_available: true,
     is_active: true,
     created_at: now,
     updated_at: now,
-    product_categories: { name: "Brownies" },
+    product_categories: { name: "Cookies" },
+  },
+  {
+    id: "prod-cookies-oreo",
+    category_id: MENU_CATEGORY_COOKIES,
+    name: "Cookies Oreo Crunch",
+    variant: "Oreo",
+    slug: "cookies-oreo-crunch",
+    description:
+      "Cookies butter wangi dengan remahan Oreo renyah. Manis, gurih, dan cocok menemani waktu nugas. Harga segera diumumkan.",
+    image_url: null,
+    selling_price: 0,
+    stock_qty: 15,
+    min_stock: 5,
+    is_available: true,
+    is_active: true,
+    created_at: now,
+    updated_at: now,
+    product_categories: { name: "Cookies" },
   },
 ];
 
@@ -77,7 +135,7 @@ export const DEFAULT_SITE_SETTINGS: Record<string, string> = {
   bank_name: "BCA",
   bank_account_number: "",
   bank_account_holder: "Nomibites",
-  store_note: "A Little Bite of Happiness — Cookies & Brownie",
+  store_note: "Camilan manis untuk teman setelah kelas.",
 };
 
 export const DEFAULT_HOME_FEEDBACK = [

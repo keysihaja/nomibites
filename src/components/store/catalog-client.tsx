@@ -4,7 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  CakeSlice,
   Check,
+  Cookie,
   MessageCircle,
   Search,
   ShoppingCart,
@@ -16,12 +18,6 @@ import { Input, Select } from "@/components/ui/input";
 import { useCart } from "@/lib/cart-context";
 import { useToast } from "@/components/ui/toast";
 import { formatIDR } from "@/lib/utils";
-import { ProductImage } from "@/components/store/product-image";
-import {
-  productUnitLabel,
-  resolveProductFallbackImage,
-  resolveProductImage,
-} from "@/lib/menu/images";
 import type { Product, ProductCategory } from "@/types/database";
 
 interface CatalogClientProps {
@@ -45,8 +41,8 @@ export function CatalogClient({
   const [justAdded, setJustAdded] = React.useState<string | null>(null);
 
   const waNumber = whatsapp?.replace(/[^0-9]/g, "") || "6281239982218";
-  const waAskPrice = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    "Halo Nomibites! Saya mau tanya harga menu brownies."
+  const waAskCookies = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+    "Halo Nomibites! Saya mau tanya harga menu cookies."
   )}`;
 
   const filtered = React.useMemo(() => {
@@ -170,7 +166,7 @@ export function CatalogClient({
           <div className="relative w-full sm:max-w-sm">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mutedbrown" />
             <Input
-              placeholder="Cari brownies..."
+              placeholder="Cari brownies, cookies..."
               className="bg-white pl-9"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -240,14 +236,27 @@ export function CatalogClient({
                     )}
                   </div>
 
-                  <ProductImage
-                    src={resolveProductImage(product)}
-                    fallbackSrc={resolveProductFallbackImage(product)}
-                    alt={product.name}
-                    isCookies={isCookies}
-                    fallbackLabel={product.variant || "Satuan"}
-                    variant="card"
-                  />
+                  {product.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={product.image_url}
+                      alt={product.name}
+                      className="h-full w-full rounded-2xl object-cover"
+                    />
+                  ) : (
+                    <div className="text-center">
+                      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-caramel/20 bg-white text-chocolate shadow-sm">
+                        {isCookies ? (
+                          <Cookie className="h-8 w-8 text-caramel" />
+                        ) : (
+                          <CakeSlice className="h-8 w-8 text-caramel" />
+                        )}
+                      </div>
+                      <span className="mt-3 inline-block rounded-full border border-caramel/30 bg-caramel/10 px-3 py-0.5 text-xs font-semibold text-chocolate">
+                        {product.variant || "Satuan"}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <CardContent className="flex flex-1 flex-col justify-between p-5">
@@ -274,15 +283,15 @@ export function CatalogClient({
                         </p>
                       </div>
                       <span className="pb-1 text-[11px] text-mutedbrown">
-                        {productUnitLabel(product)}
+                        per pcs
                       </span>
                     </div>
 
                     {!hasPrice && (
                       <p className="mb-3 flex items-start gap-1.5 rounded-lg bg-amber-50 p-2 text-[11px] leading-relaxed text-amber-800">
                         <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                        Harga belum ditentukan. Tanya admin lewat WhatsApp
-                        untuk info terbaru.
+                        Harga cookies masih dihitung (sekitar belasan ribu).
+                        Tanya admin untuk info terbaru.
                       </p>
                     )}
 
@@ -317,7 +326,7 @@ export function CatalogClient({
                         </Button>
                       ) : (
                         <a
-                          href={waAskPrice}
+                          href={waAskCookies}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="w-full"

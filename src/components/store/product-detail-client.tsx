@@ -3,6 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  CakeSlice,
+  Cookie,
   ShoppingCart,
   Star,
   ArrowLeft,
@@ -17,13 +19,6 @@ import { Card } from "@/components/ui/card";
 import { useCart } from "@/lib/cart-context";
 import { useToast } from "@/components/ui/toast";
 import { formatIDR, formatDate } from "@/lib/utils";
-import { ProductImage } from "@/components/store/product-image";
-import {
-  parseProductVariants,
-  productUnitLabel,
-  resolveProductFallbackImage,
-  resolveProductImage,
-} from "@/lib/menu/images";
 import type { Product, Feedback } from "@/types/database";
 
 interface ProductDetailProps {
@@ -39,13 +34,6 @@ export function ProductDetailClient({
 }: ProductDetailProps) {
   const { addItem } = useCart();
   const { toast } = useToast();
-  const variantOptions = React.useMemo(
-    () => parseProductVariants(product.variant),
-    [product.variant]
-  );
-  const [selectedVariant, setSelectedVariant] = React.useState<string>(
-    variantOptions[0] ?? product.variant ?? ""
-  );
   const [qty, setQty] = React.useState(1);
 
   const stock = product.stock_qty ?? 0;
@@ -54,13 +42,10 @@ export function ProductDetailClient({
   const canOrder = !isOutOfStock && hasPrice;
   const isCookies =
     product.product_categories?.name?.toLowerCase() === "cookies";
-  const imageSrc = resolveProductImage(product);
-  const fallbackImageSrc = resolveProductFallbackImage(product);
-  const unitLabel = productUnitLabel(product);
 
   const waNumber = whatsapp?.replace(/[^0-9]/g, "") || "6281239982218";
   const waAskUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    `Halo Nomibites! Saya mau tanya harga ${product.name}${selectedVariant ? ` (${selectedVariant})` : ""}.`
+    `Halo Nomibites! Saya mau tanya harga ${product.name}.`
   )}`;
 
   const handleAddToCart = () => {
@@ -73,19 +58,17 @@ export function ProductDetailClient({
       });
       return;
     }
-    const chosenVariant = selectedVariant || product.variant;
     addItem({
       productId: product.id,
       name: product.name,
-      variant: chosenVariant,
+      variant: product.variant,
       price: product.selling_price,
       quantity: qty,
       maxStock: stock,
-      imageUrl: imageSrc,
     });
     toast({
       title: "Berhasil ditambahkan!",
-      description: `${qty}x ${product.name}${chosenVariant ? ` (${chosenVariant})` : ""} dimasukkan ke keranjang.`,
+      description: `${qty}x ${product.name} dimasukkan ke keranjang.`,
       variant: "success",
     });
   };
@@ -107,15 +90,30 @@ export function ProductDetailClient({
       <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
         {/* Product Visual */}
         <div className="aspect-square w-full rounded-2xl border border-caramel/20 bg-gradient-to-br from-cream to-cream-dark p-8 flex flex-col items-center justify-center text-center shadow-sm">
-          <ProductImage
-            src={imageSrc}
-            fallbackSrc={fallbackImageSrc}
-            alt={product.name}
-            isCookies={isCookies}
-            fallbackLabel={selectedVariant || product.product_categories?.name || "Menu"}
-            variant="detail"
-            className="h-full w-full rounded-xl object-cover"
-          />
+          {product.image_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={product.image_url}
+              alt={product.name}
+              className="h-full w-full rounded-xl object-cover"
+            />
+          ) : (
+            <>
+              <div className="flex h-28 w-28 items-center justify-center rounded-3xl bg-white shadow-md border border-caramel/20 text-chocolate mb-4">
+                {isCookies ? (
+                  <Cookie className="h-16 w-16 text-caramel" />
+                ) : (
+                  <CakeSlice className="h-16 w-16 text-caramel" />
+                )}
+              </div>
+              <span className="rounded-full bg-caramel/10 border border-caramel/30 px-3.5 py-1 text-xs font-semibold text-chocolate">
+                {product.variant || product.product_categories?.name || "Menu"}
+              </span>
+              <p className="mt-2 text-xs text-mutedbrown">
+                Dibuat homemade oleh Nomibites
+              </p>
+            </>
+          )}
         </div>
 
         {/* Product Info & Order Action */}
@@ -141,11 +139,6 @@ export function ProductDetailClient({
               <span className="font-display text-3xl font-bold text-chocolate">
                 {hasPrice ? formatIDR(product.selling_price) : "Harga menyusul"}
               </span>
-              {hasPrice && (
-                <span className="text-xs font-medium text-mutedbrown">
-                  {unitLabel}
-                </span>
-              )}
               {isOutOfStock ? (
                 <span className="rounded-full bg-rose-100 border border-rose-200 px-3 py-0.5 text-xs font-bold text-rose-800">
                   Stok Habis
@@ -166,39 +159,13 @@ export function ProductDetailClient({
                 "Camilan manis homemade dari Nomibites — dibuat fresh dalam batch kecil dengan bahan pilihan."}
             </p>
 
-            {variantOptions.length > 0 && (
-              <div className="space-y-2 pt-1">
-                <span className="text-xs font-semibold uppercase tracking-wider text-mutedbrown">
-                  Pilih Varian
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {variantOptions.map((option) => {
-                    const active = selectedVariant === option;
-                    return (
-                      <button
-                        key={option}
-                        type="button"
-                        onClick={() => setSelectedVariant(option)}
-                        className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-                          active
-                            ? "border-chocolate bg-chocolate text-cream shadow-sm"
-                            : "border-caramel/30 bg-white text-chocolate hover:border-caramel"
-                        }`}
-                      >
-                        {option}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
             {!hasPrice && (
               <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                 <span>
-                  Harga menu ini belum ditentukan. Hubungi admin lewat WhatsApp
-                  untuk info harga terbaru.
+                  Harga menu ini masih dalam tahap perhitungan (sekitar belasan
+                  ribu rupiah). Hubungi admin lewat WhatsApp untuk info harga
+                  terbaru.
                 </span>
               </div>
             )}

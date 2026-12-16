@@ -3,12 +3,12 @@ import { getStorefrontData } from "@/lib/menu/store";
 import { StoreNavbar } from "@/components/store/navbar";
 import { StoreFooter } from "@/components/store/footer";
 import { CatalogClient } from "@/components/store/catalog-client";
-import { CakeSlice, Sparkles, Wallet } from "lucide-react";
+import { Cookie, Sparkles, Wallet } from "lucide-react";
 
 export const metadata = {
   title: "Menu Satuan - Nomibites",
   description:
-    "Menu satuan Nomibites: Whole Fudgy Brownies dan Fudgy Brownies in Pieces untuk camilan setelah kelas.",
+    "Menu satuan Nomibites: fudge brownies choco chip, oreo, dan cookies homemade untuk camilan setelah kelas.",
 };
 export const dynamic = "force-dynamic";
 
@@ -41,8 +41,9 @@ export default async function CatalogPage() {
                 Camilan Manis, Dijual per Pcs
               </h1>
               <p className="text-sm leading-relaxed text-cocoa">
-                Pilih Whole Fudgy Brownies atau Fudgy Brownies in Pieces. Pas
-                untuk camilan setelah kelas atau teman nugas.
+                Pilih brownies atau cookies favoritmu. Semua dipanggang fresh
+                dalam batch kecil — pas untuk camilan setelah kelas atau teman
+                nugas.
               </p>
             </div>
 
@@ -52,8 +53,8 @@ export default async function CatalogPage() {
                 Harga satuan transparan
               </div>
               <div className="flex items-center gap-2 rounded-xl border border-caramel/20 bg-white p-3 text-xs text-cocoa">
-                <CakeSlice className="h-4 w-4 shrink-0 text-caramel" />
-                Dua pilihan brownies
+                <Cookie className="h-4 w-4 shrink-0 text-caramel" />
+                Cookies: harga segera diumumkan
               </div>
               <div className="flex items-center gap-2 rounded-xl border border-caramel/20 bg-white p-3 text-xs text-cocoa">
                 <Sparkles className="h-4 w-4 shrink-0 text-caramel" />
