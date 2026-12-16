@@ -1,18 +1,23 @@
 "use client";
 
+import * as React from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import Link from "next/link";
 import { register } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
-import { CakeSlice } from "lucide-react";
+import { CakeSlice, Eye, EyeOff } from "lucide-react";
 
 type State = { error?: string; success?: string };
 
 function SubmitBtn() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="w-full bg-chocolate hover:bg-chocolate/90 text-white" disabled={pending}>
+    <Button
+      type="submit"
+      className="w-full bg-chocolate text-white hover:bg-chocolate/90"
+      disabled={pending}
+    >
       {pending ? "Mendaftarkan Akun..." : "Daftar Akun Baru"}
     </Button>
   );
@@ -20,6 +25,8 @@ function SubmitBtn() {
 
 export default function RegisterForm() {
   const [state, formAction] = useFormState<State, FormData>(register, {});
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
 
   return (
     <div className="w-full max-w-md">
@@ -48,19 +55,77 @@ export default function RegisterForm() {
         )}
         <form action={formAction} className="space-y-4">
           <Field label="Nama Lengkap" required>
-            <Input name="fullName" placeholder="Kasih Rhafa Caroline" required />
+            <Input name="fullName" placeholder="Nama" required />
           </Field>
           <Field label="Alamat Email" required>
-            <Input type="email" name="email" placeholder="kashavlin@gmail.com" required />
+            <Input
+              type="email"
+              name="email"
+              placeholder="contoh@gmail.com"
+              required
+            />
           </Field>
-          <Field label="Nomor WhatsApp / HP" hint="Untuk info pesanan & pengiriman">
-            <Input name="phone" placeholder="0812-3998-2218" />
+          <Field
+            label="Nomor WhatsApp / HP"
+            hint="Untuk info pesanan & pengiriman"
+          >
+            <Input name="phone" placeholder="0812-3456-7890" />
           </Field>
           <Field label="Kata Sandi" required hint="Minimal 6 karakter">
-            <Input type="password" name="password" required minLength={6} placeholder="••••••••" />
+            <div className="relative">
+              <Input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                required
+                minLength={6}
+                placeholder="••••••••"
+                className="pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-mutedbrown transition-colors hover:text-chocolate"
+                aria-label={
+                  showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+                }
+                aria-pressed={showPassword}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </Field>
           <Field label="Konfirmasi Kata Sandi" required>
-            <Input type="password" name="confirmPassword" required minLength={6} placeholder="••••••••" />
+            <div className="relative">
+              <Input
+                type={showConfirmPassword ? "text" : "password"}
+                name="confirmPassword"
+                required
+                minLength={6}
+                placeholder="••••••••"
+                className="pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-mutedbrown transition-colors hover:text-chocolate"
+                aria-label={
+                  showConfirmPassword
+                    ? "Sembunyikan konfirmasi kata sandi"
+                    : "Tampilkan konfirmasi kata sandi"
+                }
+                aria-pressed={showConfirmPassword}
+              >
+                {showConfirmPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </Field>
           <SubmitBtn />
         </form>
