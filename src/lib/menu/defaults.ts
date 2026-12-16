@@ -34,6 +34,42 @@ export type MenuProduct = Product & { product_categories?: { name: string } | nu
 
 export const DEFAULT_MENU_PRODUCTS: MenuProduct[] = [
   {
+    id: "prod-whole-fudgy-brownies",
+    category_id: MENU_CATEGORY_BROWNIES,
+    name: "Whole Fudgy Brownies",
+    variant: "Lotus, Choco Chip, Oreo, Mix",
+    slug: "whole-fudgy-brownies",
+    description:
+      "Brownies fudgy utuh dalam satu box, cocok untuk dibagi atau jadi hadiah. Ukuran 20x10cm.",
+    image_url: "/images/products/whole-fudgy-brownies.jpg",
+    selling_price: 65000,
+    stock_qty: 5,
+    min_stock: 1,
+    is_available: true,
+    is_active: true,
+    created_at: now,
+    updated_at: now,
+    product_categories: { name: "Brownies" },
+  },
+  {
+    id: "prod-fudgy-brownies-pieces",
+    category_id: MENU_CATEGORY_BROWNIES,
+    name: "Fudgy Brownies in Pieces",
+    variant: "Lotus, Choco Chip, Oreo",
+    slug: "fudgy-brownies-pieces",
+    description:
+      "Potongan satuan yang praktis, pas untuk camilan sendiri yang dapat dinikmati kapanpun",
+    image_url: "/images/products/fudgy-brownies-pieces.jpg",
+    selling_price: 8000,
+    stock_qty: 20,
+    min_stock: 5,
+    is_available: true,
+    is_active: true,
+    created_at: now,
+    updated_at: now,
+    product_categories: { name: "Brownies" },
+  },
+  {
     id: "prod-fudge-choco-chip",
     category_id: MENU_CATEGORY_BROWNIES,
     name: "Fudge Brownies Choco Chip",
@@ -41,8 +77,8 @@ export const DEFAULT_MENU_PRODUCTS: MenuProduct[] = [
     slug: "fudge-brownies-choco-chip",
     description:
       "Fudgy brownies dengan shiny crackly crust dan limpahan choco chip di setiap gigitan. Camilan manis favorit mahasiswa sepulang kelas.",
-    image_url: null,
-    selling_price: 35000,
+    image_url: "/images/products/fudge-brownies-choco-chip.jpg",
+    selling_price: 8000,
     stock_qty: 12,
     min_stock: 3,
     is_available: true,
@@ -59,8 +95,8 @@ export const DEFAULT_MENU_PRODUCTS: MenuProduct[] = [
     slug: "fudge-brownies-oreo",
     description:
       "Dark chocolate fudge yang pekat dan legit dengan topping biskuit Oreo renyah melimpah. Manisnya pas, nggak bikin enek.",
-    image_url: null,
-    selling_price: 38000,
+    image_url: "/images/products/fudge-brownies-oreo.jpg",
+    selling_price: 8000,
     stock_qty: 8,
     min_stock: 3,
     is_available: true,
@@ -77,8 +113,8 @@ export const DEFAULT_MENU_PRODUCTS: MenuProduct[] = [
     slug: "fudge-brownies-classic",
     description:
       "Resep klasik Nomibites: cokelat pekat, tekstur padat legit, dan aroma butter yang hangat. Pilihan aman untuk camilan santai.",
-    image_url: null,
-    selling_price: 33000,
+    image_url: "/images/products/fudge-brownies-classic.jpg",
+    selling_price: 8000,
     stock_qty: 6,
     min_stock: 3,
     is_available: true,
@@ -95,7 +131,7 @@ export const DEFAULT_MENU_PRODUCTS: MenuProduct[] = [
     slug: "cookies-choco-chip",
     description:
       "Cookies homemade dengan tepi crispy dan bagian tengah chewy, dipenuhi choco chip premium. Harga satuan masih dalam perhitungan.",
-    image_url: null,
+    image_url: "/images/products/cookies-choco-chip.jpg",
     selling_price: 0,
     stock_qty: 20,
     min_stock: 5,
@@ -113,7 +149,7 @@ export const DEFAULT_MENU_PRODUCTS: MenuProduct[] = [
     slug: "cookies-oreo-crunch",
     description:
       "Cookies butter wangi dengan remahan Oreo renyah. Manis, gurih, dan cocok menemani waktu nugas. Harga segera diumumkan.",
-    image_url: null,
+    image_url: "/images/products/cookies-oreo-crunch.jpg",
     selling_price: 0,
     stock_qty: 15,
     min_stock: 5,
@@ -135,7 +171,7 @@ export const DEFAULT_SITE_SETTINGS: Record<string, string> = {
   bank_name: "BCA",
   bank_account_number: "",
   bank_account_holder: "Nomibites",
-  store_note: "Camilan manis untuk teman setelah kelas.",
+  store_note: "A Little Bite of Happiness — Cookies & Brownie",
 };
 
 export const DEFAULT_HOME_FEEDBACK = [

@@ -19,11 +19,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL("https://nomibitess.vercel.app"),
   title: {
-    default: "Nomibites — Sweet Moments, Baked with Love",
+    default: "Nomibites — A Little Bite of Happiness",
     template: "%s | Nomibites",
   },
   description:
-    "Nomibites menjual fudge brownies dan cookies homemade dalam porsi satuan — camilan manis untuk mahasiswa setelah jam kuliah.",
+    "Nomibites menjual Whole Fudgy Brownies dan Fudgy Brownies in Pieces — camilan manis untuk mahasiswa setelah jam kuliah.",
 };
 
 export default function RootLayout({

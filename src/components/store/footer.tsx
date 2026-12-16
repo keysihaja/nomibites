@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CakeSlice, Instagram, Phone, MapPin, Heart } from "lucide-react";
+import { getInstagramUrl, getInstagramUsername } from "@/lib/contact";
 
 interface StoreFooterProps {
   settings?: Record<string, string>;
@@ -7,7 +8,7 @@ interface StoreFooterProps {
 
 export function StoreFooter({ settings = {} }: StoreFooterProps) {
   const whatsapp = settings.contact_whatsapp || "";
-  const instagram = settings.contact_instagram || "";
+  const instagram = getInstagramUsername(settings);
   const address = settings.contact_address || "Tembalang, Semarang (Dekat Kampus UNDIP)";
 
   return (
@@ -23,11 +24,11 @@ export function StoreFooter({ settings = {} }: StoreFooterProps) {
               </span>
             </div>
             <p className="font-display italic text-caramel text-base">
-              &quot;Sweet Moments, Baked with Love.&quot;
+              &quot;A Little Bite of Happiness&quot;
             </p>
             <p className="text-xs text-cream/70 max-w-sm leading-relaxed">
-              Nomibites menyajikan fudge brownies dan cookies homemade dalam porsi
-              satuan — camilan manis untuk mahasiswa setelah jam kuliah.
+              Nomibites menyajikan Whole Fudgy Brownies dan Fudgy Brownies in
+              Pieces — camilan manis untuk mahasiswa setelah jam kuliah.
             </p>
           </div>
 
@@ -82,17 +83,15 @@ export function StoreFooter({ settings = {} }: StoreFooterProps) {
                   <span>WhatsApp: {whatsapp}</span>
                 </a>
               )}
-              {instagram && (
-                <a
-                  href={`https://instagram.com/${instagram.replace("@", "")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 hover:text-caramel transition"
-                >
-                  <Instagram className="h-3.5 w-3.5 text-caramel" />
-                  <span>@{instagram.replace("@", "")}</span>
-                </a>
-              )}
+              <a
+                href={getInstagramUrl(instagram)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-caramel transition"
+              >
+                <Instagram className="h-3.5 w-3.5 text-caramel" />
+                <span>@{instagram}</span>
+              </a>
               <div className="flex items-start gap-2 pt-1 text-cream/70">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-caramel mt-0.5" />
                 <span>{address}</span>

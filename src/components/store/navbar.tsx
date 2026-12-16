@@ -41,7 +41,7 @@ export function StoreNavbar({ user }: StoreNavbarProps) {
               Nomibites
             </span>
             <span className="block text-[10px] uppercase tracking-wider text-mutedbrown">
-              Sweet treats after class
+              Cookies &amp; Brownie
             </span>
           </div>
         </Link>
