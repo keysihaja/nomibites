@@ -4,9 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import {
   AlertCircle,
-  CakeSlice,
   Check,
-  Cookie,
   MessageCircle,
   Search,
   ShoppingCart,
@@ -18,6 +16,8 @@ import { Input, Select } from "@/components/ui/input";
 import { useCart } from "@/lib/cart-context";
 import { useToast } from "@/components/ui/toast";
 import { formatIDR } from "@/lib/utils";
+import { ProductImage } from "@/components/store/product-image";
+import { productUnitLabel, resolveProductImage } from "@/lib/menu/images";
 import type { Product, ProductCategory } from "@/types/database";
 
 interface CatalogClientProps {
@@ -236,27 +236,13 @@ export function CatalogClient({
                     )}
                   </div>
 
-                  {product.image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={product.image_url}
-                      alt={product.name}
-                      className="h-full w-full rounded-2xl object-cover"
-                    />
-                  ) : (
-                    <div className="text-center">
-                      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-caramel/20 bg-white text-chocolate shadow-sm">
-                        {isCookies ? (
-                          <Cookie className="h-8 w-8 text-caramel" />
-                        ) : (
-                          <CakeSlice className="h-8 w-8 text-caramel" />
-                        )}
-                      </div>
-                      <span className="mt-3 inline-block rounded-full border border-caramel/30 bg-caramel/10 px-3 py-0.5 text-xs font-semibold text-chocolate">
-                        {product.variant || "Satuan"}
-                      </span>
-                    </div>
-                  )}
+                  <ProductImage
+                    src={resolveProductImage(product)}
+                    alt={product.name}
+                    isCookies={isCookies}
+                    fallbackLabel={product.variant || "Satuan"}
+                    variant="card"
+                  />
                 </div>
 
                 <CardContent className="flex flex-1 flex-col justify-between p-5">
@@ -283,7 +269,7 @@ export function CatalogClient({
                         </p>
                       </div>
                       <span className="pb-1 text-[11px] text-mutedbrown">
-                        per pcs
+                        {productUnitLabel(product)}
                       </span>
                     </div>
 
