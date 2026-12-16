@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s | Nomibites",
   },
   description:
-    "Nomibites menjual fudge brownies dan cookies homemade dalam porsi satuan — camilan manis untuk mahasiswa setelah jam kuliah.",
+    "Nomibites menjual Whole Fudgy Brownies dan Fudgy Brownies in Pieces — camilan manis untuk mahasiswa setelah jam kuliah.",
 };
 
 export default function RootLayout({

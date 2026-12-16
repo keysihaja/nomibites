@@ -228,7 +228,7 @@ export function ContactClient({ settings, products, isLoggedIn }: ContactClientP
                   Bagikan Pengalaman Manismu
                 </h3>
                 <p className="text-xs text-mutedbrown mt-1">
-                  Bagaimana rasa brownies dan cookies yang kamu coba? Masukanmu sangat berharga bagi Nomibites.
+                  Bagaimana rasa brownies yang kamu coba? Masukanmu sangat berharga bagi Nomibites.
                 </p>
               </div>
 
@@ -270,7 +270,7 @@ export function ContactClient({ settings, products, isLoggedIn }: ContactClientP
                 <Textarea
                   required
                   rows={4}
-                  placeholder="Ceritakan sensasi rasa fudge brownies atau cookies..."
+                  placeholder="Ceritakan sensasi rasa fudge brownies..."
                   value={feedbackComment}
                   onChange={(e) => setFeedbackComment(e.target.value)}
                 />

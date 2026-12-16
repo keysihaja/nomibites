@@ -27,8 +27,8 @@ export function StoreFooter({ settings = {} }: StoreFooterProps) {
               &quot;Sweet Moments, Baked with Love.&quot;
             </p>
             <p className="text-xs text-cream/70 max-w-sm leading-relaxed">
-              Nomibites menyajikan fudge brownies dan cookies homemade dalam porsi
-              satuan — camilan manis untuk mahasiswa setelah jam kuliah.
+              Nomibites menyajikan Whole Fudgy Brownies dan Fudgy Brownies in
+              Pieces — camilan manis untuk mahasiswa setelah jam kuliah.
             </p>
           </div>
 

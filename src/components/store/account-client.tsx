@@ -429,7 +429,7 @@ export function AccountClient({
         open={feedbackModalOpen}
         onClose={() => setFeedbackModalOpen(false)}
         title="Tulis Ulasan Produk"
-        description="Bagikan pengalaman mencicipi brownies atau cookies Nomibites."
+        description="Bagikan pengalaman mencicipi brownies Nomibites."
       >
         <form onSubmit={handleSendFeedback} className="space-y-4">
           <Field label="Pilih Varian Produk">

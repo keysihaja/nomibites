@@ -163,9 +163,8 @@ export function ProductDetailClient({
               <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                 <span>
-                  Harga menu ini masih dalam tahap perhitungan (sekitar belasan
-                  ribu rupiah). Hubungi admin lewat WhatsApp untuk info harga
-                  terbaru.
+                  Harga menu ini belum ditentukan. Hubungi admin lewat WhatsApp
+                  untuk info harga terbaru.
                 </span>
               </div>
             )}
