@@ -10,6 +10,7 @@ import {
   DEFAULT_SITE_SETTINGS,
   type MenuProduct,
 } from "@/lib/menu/defaults";
+import { resolveProductImage } from "@/lib/menu/images";
 
 export type DataSource = "database" | "fallback";
 
@@ -80,14 +81,16 @@ function toIso(value: unknown): string {
 }
 
 function mapProduct(row: Record<string, unknown>): MenuProduct {
+  const slug = String(row.slug);
+  const rawImage = row.image_url ? String(row.image_url) : null;
   return {
     id: String(row.id),
     category_id: row.category_id ? String(row.category_id) : null,
     name: String(row.name),
     variant: row.variant ? String(row.variant) : null,
-    slug: String(row.slug),
+    slug,
     description: row.description ? String(row.description) : null,
-    image_url: row.image_url ? String(row.image_url) : null,
+    image_url: resolveProductImage({ slug, image_url: rawImage }),
     selling_price: toNumber(row.selling_price),
     stock_qty: toNumber(row.stock_qty),
     min_stock: toNumber(row.min_stock),
@@ -121,6 +124,19 @@ function fallbackStorefront(): StorefrontData {
   };
 }
 
+function withPartnerProducts(products: MenuProduct[]): MenuProduct[] {
+  const partnerSlugs = ["whole-fudgy-brownies", "fudgy-brownies-pieces"];
+  const missing = partnerSlugs
+    .map((slug) => DEFAULT_MENU_PRODUCTS.find((p) => p.slug === slug))
+    .filter(
+      (p): p is MenuProduct =>
+        Boolean(p) && !products.some((existing) => existing.slug === p!.slug)
+    );
+  return products.length > 0 && missing.length > 0
+    ? [...missing, ...products]
+    : products;
+}
+
 export async function getStorefrontData(): Promise<StorefrontData> {
   const sql = getMenuDb();
   if (!sql) return fallbackStorefront();
@@ -146,7 +162,9 @@ export async function getStorefrontData(): Promise<StorefrontData> {
         `,
       ]);
 
-    const products = (productRows as Record<string, unknown>[]).map(mapProduct);
+    const products = withPartnerProducts(
+      (productRows as Record<string, unknown>[]).map(mapProduct)
+    );
     const categories = (categoryRows as Record<string, unknown>[]).map(
       mapCategory
     );
@@ -221,7 +239,9 @@ export async function getAdminMenuData(): Promise<AdminMenuData> {
       sql`select * from public.product_categories order by name asc`,
     ]);
 
-    const products = (productRows as Record<string, unknown>[]).map(mapProduct);
+    const products = withPartnerProducts(
+      (productRows as Record<string, unknown>[]).map(mapProduct)
+    );
     const categories = (categoryRows as Record<string, unknown>[]).map(
       mapCategory
     );
