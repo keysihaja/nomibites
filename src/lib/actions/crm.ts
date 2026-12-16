@@ -211,3 +211,9 @@ export async function updateMyProfile(input: {
   revalidatePath("/account");
   return { success: "Profile updated." };
 }
+
+export async function triggerGoogleSheetsFullSync(): Promise<ActionResult> {
+  await requireAdmin();
+  const { syncAllDatabaseToGoogleSheets } = await import("@/lib/google-sheets");
+  return syncAllDatabaseToGoogleSheets();
+}

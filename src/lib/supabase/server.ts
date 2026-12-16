@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { query } from "@/lib/db";
 import { SESSION_COOKIE } from "@/lib/session";
+import { syncCustomerToGoogleSheets, syncFinanceToGoogleSheets } from "@/lib/google-sheets";
 
 /** Drop-in replacement for the Supabase server client, backed by Neon Postgres. */
 
@@ -292,6 +293,19 @@ class NeonQueryBuilder implements PromiseLike<any> {
       const result = await query<any>(sql, params, this.userId);
       let rows = result.rows;
 
+      if (this.mode === "insert" && this.table === "financial_transactions") {
+        const recordsToSync = rows.length
+          ? rows
+          : Array.isArray(this.payload)
+            ? this.payload
+            : this.payload
+              ? [this.payload]
+              : [];
+        for (const row of recordsToSync) {
+          void syncFinanceToGoogleSheets(row);
+        }
+      }
+
       if (
         this.selectCalled &&
         (this.mode === "select" || this.mode === "insert" || this.mode === "upsert" ||
@@ -415,6 +429,15 @@ const auth = {
         [user.id, fullName, phone],
         user.id
       );
+      void syncCustomerToGoogleSheets({
+        id: user.id,
+        full_name: fullName,
+        email: normalizedEmail,
+        phone,
+        address: null,
+        role: "customer",
+        created_at: new Date().toISOString(),
+      });
       storeUserId(user.id);
       return { data: { user, session: { access_token: "neon-local" } }, error: null };
     } catch (error: any) {

@@ -2,6 +2,7 @@ import "server-only";
 
 import { revalidatePath } from "next/cache";
 import { getMenuDb } from "@/lib/menu/store";
+import { syncFinanceToGoogleSheets } from "@/lib/google-sheets";
 
 export interface OrderLineInput {
   product_id: string;
@@ -373,7 +374,7 @@ export async function completeOrderNeon(
     `;
 
     if (!order.revenue_recorded) {
-      await data.sql`
+      const txRows = (await data.sql`
         insert into public.financial_transactions (
           transaction_type, source, category, amount, transaction_date,
           reference_type, reference_id, description
@@ -382,7 +383,11 @@ export async function completeOrderNeon(
           ${n(order.total)}, current_date, 'order', ${orderId}::uuid,
           ${"Order completed: " + String(order.order_number)}
         )
-      `;
+        returning *
+      `) as any[];
+      if (txRows[0]) {
+        void syncFinanceToGoogleSheets(txRows[0]);
+      }
     }
 
     await data.sql`
@@ -464,7 +469,7 @@ export async function refundOrderNeon(
       where id = ${orderId}::uuid
     `;
 
-    await data.sql`
+    const refundTxRows = (await data.sql`
       insert into public.financial_transactions (
         transaction_type, source, category, amount, transaction_date,
         reference_type, reference_id, description
@@ -473,7 +478,11 @@ export async function refundOrderNeon(
         ${n(order.total)}, current_date, 'order_refund', ${orderId}::uuid,
         ${"Refund for order " + String(order.order_number)}
       )
-    `;
+      returning *
+    `) as any[];
+    if (refundTxRows[0]) {
+      void syncFinanceToGoogleSheets(refundTxRows[0]);
+    }
 
     revalidatePath("/admin/sales");
     revalidatePath("/admin/finance");
