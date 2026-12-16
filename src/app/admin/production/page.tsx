@@ -3,7 +3,6 @@ import { requireAdmin } from "@/lib/auth";
 import { ProductionClient } from "@/components/admin/production-client";
 import type { Product, Ingredient } from "@/types/database";
 import {
-  MOCK_PRODUCTION_ORDERS,
   MOCK_PRODUCTS,
   MOCK_RECIPES,
   MOCK_INGREDIENTS,
@@ -44,7 +43,6 @@ export default async function AdminProductionPage() {
     console.error("Admin production fetch error:", err);
   }
 
-  if (orders.length === 0) orders = MOCK_PRODUCTION_ORDERS;
   if (products.length === 0) products = MOCK_PRODUCTS;
   if (ingredients.length === 0) ingredients = MOCK_INGREDIENTS;
   if (recipes.length === 0) {

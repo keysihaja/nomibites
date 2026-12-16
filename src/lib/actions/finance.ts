@@ -38,6 +38,7 @@ export async function createManualTransaction(
 
   if (error) return { error: error.message };
   revalidatePath("/admin/finance");
+  revalidatePath("/admin");
   return { success: "Transaction recorded." };
 }
 
@@ -63,6 +64,7 @@ export async function deleteManualTransaction(id: string): Promise<ActionResult>
   const { error } = await supabase.from("financial_transactions").delete().eq("id", id);
   if (error) return { error: error.message };
   revalidatePath("/admin/finance");
+  revalidatePath("/admin");
   return { success: "Transaction deleted." };
 }
 

@@ -1,14 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { OverviewClient } from "@/components/admin/overview-client";
+import { summarizeFinancialTransactions } from "@/lib/finance-summary";
 import type { Order, ProductionOrder, FinancialTransaction, Ingredient, Product, InventoryMovement } from "@/types/database";
 import {
   MOCK_INGREDIENTS,
   MOCK_PRODUCTS,
-  MOCK_PRODUCTION_ORDERS,
-  MOCK_MOVEMENTS,
-  MOCK_ORDERS,
-  MOCK_TRANSACTIONS,
 } from "@/lib/mock-admin-data";
 
 export const metadata = { title: "Dashboard - Nomibites Admin" };
@@ -38,7 +35,7 @@ export default async function AdminOverviewPage() {
       supabase.from("ingredients").select("*").order("name"),
       supabase.from("orders").select("*, profiles(full_name, phone)").order("created_at", { ascending: false }),
       supabase.from("production_orders").select("*, products(name, variant)").order("created_at", { ascending: false }),
-      supabase.from("financial_transactions").select("*").order("transaction_date", { ascending: false }).limit(20),
+      supabase.from("financial_transactions").select("*").order("transaction_date", { ascending: false }).order("created_at", { ascending: false }),
       supabase.from("inventory_movements").select("*, ingredients(name, unit), products(name, variant)").order("created_at", { ascending: false }).limit(8),
     ]);
 
@@ -52,24 +49,11 @@ export default async function AdminOverviewPage() {
     console.error("Admin dashboard fetch error:", err);
   }
 
-  // Graceful fallback to rich mock data if database is empty or offline
+  // Keep catalog master fallback only when catalog is unseeded; keep all history empty on a fresh site
   if (products.length === 0) products = MOCK_PRODUCTS;
   if (ingredients.length === 0) ingredients = MOCK_INGREDIENTS;
-  if (orders.length === 0) orders = MOCK_ORDERS as any;
-  if (productions.length === 0) productions = MOCK_PRODUCTION_ORDERS as any;
-  if (transactions.length === 0) transactions = MOCK_TRANSACTIONS;
-  if (movements.length === 0) movements = MOCK_MOVEMENTS;
 
-  // Calculate real finance figures
-  const totalRevenue = transactions
-    .filter((t) => t.transaction_type === "income")
-    .reduce((sum, t) => sum + Number(t.amount), 0);
-
-  const totalExpenses = transactions
-    .filter((t) => t.transaction_type === "expense")
-    .reduce((sum, t) => sum + Number(t.amount), 0);
-
-  const netProfit = totalRevenue - totalExpenses;
+  const financeSummary = summarizeFinancialTransactions(transactions);
 
   const lowStockMaterials = ingredients.filter(
     (i) => i.is_active && Number(i.current_stock) <= Number(i.min_stock)
@@ -104,9 +88,11 @@ export default async function AdminOverviewPage() {
   return (
     <OverviewClient
       stats={{
-        totalRevenue,
-        totalExpenses,
-        netProfit,
+        totalRevenue: financeSummary.revenue,
+        totalExpenses: financeSummary.expenses,
+        cogs: financeSummary.cogs,
+        operatingExpenses: financeSummary.operatingExpenses,
+        netProfit: financeSummary.netProfit,
         totalOrders: orders.length,
         totalProducts: products.filter((p) => p.is_active).length,
         totalRawMaterials: ingredients.filter((i) => i.is_active).length,
@@ -115,7 +101,7 @@ export default async function AdminOverviewPage() {
         totalProductions: productions.length,
       }}
       recentOrders={orders.slice(0, 5)}
-      recentTransactions={transactions}
+      recentTransactions={transactions.slice(0, 5)}
       recentProductions={productions.slice(0, 5)}
       recentMovements={movements}
       activeProductions={activeProductions}

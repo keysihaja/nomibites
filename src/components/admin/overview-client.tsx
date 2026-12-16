@@ -26,6 +26,8 @@ interface OverviewProps {
   stats: {
     totalRevenue: number;
     totalExpenses: number;
+    cogs: number;
+    operatingExpenses: number;
     netProfit: number;
     totalOrders: number;
     totalProducts: number;
@@ -374,7 +376,7 @@ export function OverviewClient({
             </Link>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-4 py-2">
+            <div className="grid grid-cols-2 gap-3 py-2">
               <div className="rounded-lg bg-green-50/70 p-3 border border-green-200">
                 <p className="text-xs font-medium text-green-800">Total Pendapatan</p>
                 <p className="text-lg font-bold text-green-700 mt-1">{formatIDR(stats.totalRevenue)}</p>
@@ -383,13 +385,42 @@ export function OverviewClient({
                 <p className="text-xs font-medium text-rose-800">Total Pengeluaran</p>
                 <p className="text-lg font-bold text-rose-700 mt-1">{formatIDR(stats.totalExpenses)}</p>
               </div>
+              <div className="rounded-lg bg-cream/60 p-2.5 border border-cream-dark">
+                <p className="text-[11px] font-medium text-mutedbrown">HPP (Bahan & Komisi)</p>
+                <p className="text-sm font-semibold text-chocolate mt-0.5">{formatIDR(stats.cogs)}</p>
+              </div>
+              <div className="rounded-lg bg-cream/60 p-2.5 border border-cream-dark">
+                <p className="text-[11px] font-medium text-mutedbrown">Biaya Operasional</p>
+                <p className="text-sm font-semibold text-chocolate mt-0.5">{formatIDR(stats.operatingExpenses)}</p>
+              </div>
             </div>
-            <div className="mt-2 flex items-center justify-between text-xs text-mutedbrown px-1">
+            <div className="mt-2 flex items-center justify-between text-xs text-mutedbrown px-1 pb-2 border-b border-cream-dark">
               <span>Estimasi Laba Bersih:</span>
               <span className={`font-bold ${stats.netProfit >= 0 ? "text-emerald-700" : "text-rose-700"}`}>
                 {formatIDR(stats.netProfit)}
               </span>
             </div>
+            {recentTransactions.length === 0 ? (
+              <p className="pt-4 pb-2 text-center text-xs text-mutedbrown">
+                Belum ada transaksi keuangan tercatat.
+              </p>
+            ) : (
+              <div className="mt-2 divide-y divide-cream-dark">
+                {recentTransactions.slice(0, 3).map((tx) => (
+                  <div key={tx.id} className="flex items-center justify-between py-2 text-xs">
+                    <div>
+                      <p className="font-medium text-chocolate">{tx.category}</p>
+                      <p className="text-[11px] text-mutedbrown">
+                        {formatDate(tx.transaction_date)} • {tx.description}
+                      </p>
+                    </div>
+                    <span className={`font-mono font-semibold ${tx.transaction_type === "income" ? "text-emerald-700" : "text-rose-700"}`}>
+                      {tx.transaction_type === "income" ? "+" : "-"}{formatIDR(tx.amount)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
