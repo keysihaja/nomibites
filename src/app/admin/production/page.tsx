@@ -2,12 +2,6 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { ProductionClient } from "@/components/admin/production-client";
 import type { Product, Ingredient } from "@/types/database";
-import {
-  MOCK_PRODUCTS,
-  MOCK_RECIPES,
-  MOCK_INGREDIENTS,
-  alignMockRecipesWithCatalog,
-} from "@/lib/mock-admin-data";
 
 export const metadata = { title: "Produksi & Kalkulator - Nomibites Admin" };
 export const dynamic = "force-dynamic";
@@ -41,12 +35,6 @@ export default async function AdminProductionPage() {
     ingredients = (ingredientsRes.data as Ingredient[]) ?? [];
   } catch (err) {
     console.error("Admin production fetch error:", err);
-  }
-
-  if (products.length === 0) products = MOCK_PRODUCTS;
-  if (ingredients.length === 0) ingredients = MOCK_INGREDIENTS;
-  if (recipes.length === 0) {
-    recipes = alignMockRecipesWithCatalog(MOCK_RECIPES, products, ingredients);
   }
 
   return (
