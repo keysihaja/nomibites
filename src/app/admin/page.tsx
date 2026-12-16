@@ -3,10 +3,6 @@ import { requireAdmin } from "@/lib/auth";
 import { OverviewClient } from "@/components/admin/overview-client";
 import { summarizeFinancialTransactions } from "@/lib/finance-summary";
 import type { Order, ProductionOrder, FinancialTransaction, Ingredient, Product, InventoryMovement } from "@/types/database";
-import {
-  MOCK_INGREDIENTS,
-  MOCK_PRODUCTS,
-} from "@/lib/mock-admin-data";
 
 export const metadata = { title: "Dashboard - Nomibites Admin" };
 export const dynamic = "force-dynamic";
@@ -48,10 +44,6 @@ export default async function AdminOverviewPage() {
   } catch (err) {
     console.error("Admin dashboard fetch error:", err);
   }
-
-  // Keep catalog master fallback only when catalog is unseeded; keep all history empty on a fresh site
-  if (products.length === 0) products = MOCK_PRODUCTS;
-  if (ingredients.length === 0) ingredients = MOCK_INGREDIENTS;
 
   const financeSummary = summarizeFinancialTransactions(transactions);
 

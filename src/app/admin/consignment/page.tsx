@@ -2,7 +2,6 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { ConsignmentClient } from "@/components/admin/consignment-client";
 import type { Product } from "@/types/database";
-import { MOCK_PRODUCTS } from "@/lib/mock-admin-data";
 
 export const metadata = { title: "Konsinyasi Kantin - Nomibites Admin" };
 export const dynamic = "force-dynamic";
@@ -28,8 +27,6 @@ export default async function AdminConsignmentPage() {
   } catch (err) {
     console.error("Admin consignment fetch error:", err);
   }
-
-  if (products.length === 0) products = MOCK_PRODUCTS;
 
   return (
     <ConsignmentClient
