@@ -69,23 +69,27 @@ export async function login(
 }
 
 /**
- * Registration.
+ * Customer registration. Always creates a `customer` profile and lands the
+ * new user on their account page.
  */
 export async function register(
   prevState: AuthState,
   formData: FormData
 ): Promise<AuthState> {
   const fullName = String(formData.get("fullName") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const phone = String(formData.get("phone") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirmPassword") ?? "");
 
-  if (!fullName || !email || !password) {
-    return { error: "Nama, email, dan kata sandi wajib diisi." };
+  if (!fullName || !email || !password || !confirm) {
+    return { error: "Nama, email, kata sandi, dan konfirmasi wajib diisi." };
   }
-  if (password.length < 6) {
-    return { error: "Kata sandi minimal 6 karakter." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { error: "Format email tidak valid. Contoh: nama@email.com" };
+  }
+  if (password.length < 8) {
+    return { error: "Kata sandi minimal 8 karakter." };
   }
   if (password !== confirm) {
     return { error: "Konfirmasi kata sandi tidak cocok." };
@@ -108,7 +112,7 @@ export async function register(
     if (!data.session) {
       return {
         success:
-          "Pendaftaran akun berhasil! Silakan periksa email Anda atau langsung masuk ke website.",
+          "Registrasi berhasil. Silakan cek email untuk konfirmasi sebelum masuk.",
       };
     }
 

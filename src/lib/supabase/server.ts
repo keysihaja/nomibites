@@ -422,6 +422,13 @@ const auth = {
         [normalizedEmail, password, fullName, phone]
       );
       const user = rows[0];
+      if (!user) {
+        return {
+          data: { user: null, session: null },
+          error: { message: "Email sudah terdaftar. Silakan masuk." },
+        };
+      }
+      // Role is forced to customer here; form input can never escalate to admin.
       await query(
         `insert into public.profiles (id, full_name, phone, role)
          values ($1::uuid, $2::text, $3::text, 'customer')
