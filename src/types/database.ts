@@ -214,6 +214,9 @@ export type Order = {
   fulfillment: "delivery" | "pickup";
   address: string | null;
   order_notes: string | null;
+  pickup_date: string | null;
+  pickup_time: string | null;
+  terms_accepted: boolean;
   status: "pending" | "confirmed" | "processing" | "ready" | "completed" | "cancelled";
   payment_status: "unpaid" | "paid" | "refunded";
   payment_method: string | null;

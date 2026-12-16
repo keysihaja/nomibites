@@ -19,6 +19,9 @@ export interface CreateOrderInput {
   order_notes?: string;
   payment_method?: string;
   promo_code: string;
+  pickup_date?: string | null;
+  pickup_time?: string | null;
+  terms_accepted?: boolean;
 }
 
 export interface CreateOrderResult {
@@ -90,14 +93,34 @@ export async function validatePromoCodeNeon(
   }
 }
 
+function isSaturdayOrSunday(dateStr: string): boolean {
+  const d = new Date(dateStr + "T00:00:00");
+  if (Number.isNaN(d.getTime())) return false;
+  const day = d.getDay(); // 0 Sun, 6 Sat
+  return day === 0 || day === 6;
+}
+
 export async function createOrderNeon(
   input: CreateOrderInput
 ): Promise<CreateOrderResult> {
   if (!input.items.length) return { error: "Keranjang masih kosong." };
   if (!input.customer_name.trim()) return { error: "Nama wajib diisi." };
-  if (!input.customer_phone.trim()) return { error: "Nomor WhatsApp wajib diisi." };
+  const phoneRaw = (input.customer_phone || "").replace(/[\s\-()]/g, "");
+  if (!/^08\d{8,11}$/.test(phoneRaw)) {
+    return { error: "Nomor WhatsApp harus diawali 08 dan terdiri dari 10–13 digit angka." };
+  }
   if (input.fulfillment === "delivery" && !input.address.trim()) {
     return { error: "Alamat pengantaran wajib diisi." };
+  }
+  if (input.fulfillment === "pickup") {
+    const pd = (input.pickup_date || "").trim();
+    if (!pd) return { error: "Tanggal pengambilan wajib dipilih (Sabtu/Minggu)." };
+    if (!isSaturdayOrSunday(pd)) {
+      return { error: "Pengambilan hanya tersedia pada hari Sabtu atau Minggu." };
+    }
+  }
+  if (input.terms_accepted !== true) {
+    return { error: "Anda harus menyetujui Syarat & Ketentuan sebelum memesan." };
   }
 
   const sql = getMenuDb();
@@ -177,19 +200,23 @@ export async function createOrderNeon(
     const orderNumber = String(numberRows[0]?.number ?? "");
     if (!orderNumber) return { error: "Gagal membuat nomor pesanan." };
 
+    const pickupDate = input.fulfillment === "pickup" && input.pickup_date ? input.pickup_date.trim() : null;
+    const pickupTime = input.fulfillment === "pickup" && input.pickup_time ? input.pickup_time.trim() : null;
     const inserted = (await sql`
       insert into public.orders (
         order_number, customer_name, customer_email, customer_phone,
         fulfillment, address, order_notes, payment_method,
-        subtotal, discount_amount, promo_id, total
+        subtotal, discount_amount, promo_id, total,
+        pickup_date, pickup_time, terms_accepted
       ) values (
         ${orderNumber}, ${input.customer_name.trim()},
-        ${input.customer_email?.trim() || null}, ${input.customer_phone.trim()},
+        ${input.customer_email?.trim() || null}, ${(input.customer_phone || "").replace(/[\s\-()]/g, "")},
         ${input.fulfillment}::fulfillment_type,
         ${input.fulfillment === "delivery" ? input.address.trim() : null},
         ${input.order_notes?.trim() || null},
         ${input.payment_method || "Manual Bank Transfer"},
-        ${subtotal}, ${discount}, ${promoId}::uuid, ${total}
+        ${subtotal}, ${discount}, ${promoId}::uuid, ${total},
+        ${pickupDate}, ${pickupTime}, ${input.terms_accepted === true}
       )
       returning id, order_number
     `) as Row[];

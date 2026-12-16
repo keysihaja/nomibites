@@ -51,7 +51,10 @@ export function CheckoutClient({
     fulfillment: "pickup" as "delivery" | "pickup",
     address: user?.address || "",
     notes: "",
+    pickup_date: "",
+    pickup_time: "",
   });
+  const [termsAccepted, setTermsAccepted] = React.useState(false);
 
   const [promoCode, setPromoCode] = React.useState("");
   const [checkingPromo, setCheckingPromo] = React.useState(false);
@@ -111,16 +114,46 @@ export function CheckoutClient({
       return;
     }
 
+    const phoneClean = (form.customer_phone || "").replace(/[\s\-()]/g, "");
+    if (!/^08\d{8,11}$/.test(phoneClean)) {
+      toast({
+        title: "Nomor WhatsApp tidak valid",
+        description: "Nomor harus diawali 08 dan terdiri dari 10–13 digit angka.",
+        variant: "error",
+      });
+      return;
+    }
+
+    if (form.fulfillment === "pickup") {
+      if (!form.pickup_date) {
+        toast({ title: "Pilih tanggal pengambilan", description: "Pengambilan hanya tersedia Sabtu atau Minggu.", variant: "error" });
+        return;
+      }
+      const d = new Date(form.pickup_date + "T00:00:00");
+      if (Number.isNaN(d.getTime()) || (d.getDay() !== 0 && d.getDay() !== 6)) {
+        toast({ title: "Tanggal tidak valid", description: "Pengambilan hanya tersedia pada hari Sabtu atau Minggu.", variant: "error" });
+        return;
+      }
+    }
+
+    if (!termsAccepted) {
+      toast({ title: "Syarat & Ketentuan", description: "Anda harus menyetujui Syarat & Ketentuan sebelum memesan.", variant: "error" });
+      return;
+    }
+
     setSubmitting(true);
     const res = await placeOrder({
       customer_name: form.customer_name,
       customer_email: form.customer_email,
-      customer_phone: form.customer_phone,
+      customer_phone: phoneClean,
       fulfillment: form.fulfillment,
       address: form.fulfillment === "delivery" ? form.address : "",
       notes: form.notes,
       promo_code: appliedPromo ? appliedPromo.code : "",
       items: items.map((i) => ({ product_id: i.productId, quantity: i.quantity })),
+      pickup_date: form.fulfillment === "pickup" ? form.pickup_date : null,
+      pickup_time: form.fulfillment === "pickup" ? form.pickup_time || null : null,
+      terms_accepted: true,
     });
     setSubmitting(false);
 
@@ -138,9 +171,13 @@ export function CheckoutClient({
 
   // Order Success Screen
   if (orderResult) {
-    const waNumber = settings.contact_whatsapp?.replace(/[^0-9]/g, "") || "";
+    const waNumber = settings.contact_whatsapp?.replace(/[^0-9]/g, "") || "6281239982218";
+    const pickupInfo =
+      form.fulfillment === "pickup"
+        ? `\nMetode: Pickup (Janji via WA)\nTanggal: ${form.pickup_date || "-"}${form.pickup_time ? `\nJam: ${form.pickup_time}` : ""}`
+        : `\nMetode: Delivery`;
     const waMsg = encodeURIComponent(
-      `Halo Nomibites, saya telah membuat pesanan baru dengan No: ${orderResult.orderNumber} senilai ${formatIDR(orderResult.totalAmount)}. Mohon konfirmasinya ya!`
+      `Halo Nomibites, saya telah membuat pesanan baru.\nKode Pesanan: ${orderResult.orderNumber}\nTotal: ${formatIDR(orderResult.totalAmount)}${pickupInfo}\nMohon konfirmasinya ya!`
     );
 
     return (
@@ -263,10 +300,10 @@ export function CheckoutClient({
               />
             </Field>
 
-            <Field label="Nomor WhatsApp" required hint="Untuk update status pemesanan">
+            <Field label="Nomor WhatsApp" required hint="Wajib diawali 08, 10–13 digit angka (contoh: 081234567890)">
               <Input
                 required
-                placeholder="08xx-xxxx-xxxx"
+                placeholder="08xxxxxxxxxx"
                 value={form.customer_phone}
                 onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
               />
@@ -307,10 +344,10 @@ export function CheckoutClient({
               />
               <div className="text-xs">
                 <p className="font-semibold text-chocolate flex items-center gap-1">
-                  <Store className="h-4 w-4 text-caramel" /> Ambil Sendiri (Pickup)
+                  <Store className="h-4 w-4 text-caramel" /> Pickup (Janji via WhatsApp)
                 </p>
                 <p className="text-mutedbrown mt-1">
-                  Ambil di lokasi Tembalang (Dekat Kampus UNDIP) tanpa biaya antar.
+                  Pilih tanggal Sabtu/Minggu dan jam opsional. Detail pengambilan akan dikonfirmasi lewat WhatsApp.
                 </p>
               </div>
             </label>
@@ -335,11 +372,32 @@ export function CheckoutClient({
                   <Truck className="h-4 w-4 text-caramel" /> Antar ke Alamat (Delivery)
                 </p>
                 <p className="text-mutedbrown mt-1">
-                  Pengantaran area Tembalang / Banyumanik / Kampus FEB UNDIP.
+                  Isi alamat lengkap untuk pengantaran.
                 </p>
               </div>
             </label>
           </div>
+
+          {form.fulfillment === "pickup" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Field label="Tanggal Pengambilan (Sabtu/Minggu)" required>
+                <Input
+                  type="date"
+                  required
+                  value={form.pickup_date}
+                  onChange={(e) => setForm({ ...form, pickup_date: e.target.value })}
+                />
+              </Field>
+              <Field label="Jam Pengambilan (opsional)">
+                <Input
+                  type="text"
+                  placeholder="cth: 10.00 atau siang"
+                  value={form.pickup_time}
+                  onChange={(e) => setForm({ ...form, pickup_time: e.target.value })}
+                />
+              </Field>
+            </div>
+          )}
 
           {form.fulfillment === "delivery" && (
             <Field label="Alamat Lengkap Pengantaran" required>
@@ -430,6 +488,23 @@ export function CheckoutClient({
             </div>
           </div>
 
+          {/* T&C */}
+          <div className="rounded-lg border border-caramel/30 bg-cream/30 p-3 text-[11px] text-mutedbrown space-y-2">
+            <p className="font-semibold text-chocolate">Syarat & Ketentuan</p>
+            <p className="leading-relaxed">
+              Barang yang sudah dibayar tidak bisa dikembalikan lagi, tidak menerima komplain karena barang yang dibuat sudah dipastikan baru dibuat dan dijamin dalam keadaan yang memenuhi standar bisnis F&B.
+            </p>
+            <label className="flex items-start gap-2 cursor-pointer text-chocolate">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={termsAccepted}
+                onChange={(e) => setTermsAccepted(e.target.checked)}
+              />
+              <span className="text-[11px]">Saya telah membaca dan menyetujui syarat dan ketentuan tersebut.</span>
+            </label>
+          </div>
+
           {/* Payment Notice */}
           <div className="rounded-lg bg-softbeige/40 p-3 text-[11px] text-mutedbrown space-y-1">
             <p className="font-semibold text-chocolate">Metode Pembayaran: Transfer Manual / Cash</p>
@@ -438,7 +513,7 @@ export function CheckoutClient({
             </p>
           </div>
 
-          <Button type="submit" size="lg" className="w-full gap-2 shadow-md" disabled={submitting}>
+          <Button type="submit" size="lg" className="w-full gap-2 shadow-md" disabled={submitting || !termsAccepted}>
             {submitting ? "Memproses Pesanan..." : "Konfirmasi & Buat Pesanan"}
             <ArrowRight className="h-4 w-4" />
           </Button>
