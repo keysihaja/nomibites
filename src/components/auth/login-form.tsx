@@ -1,12 +1,13 @@
 "use client";
 
+import * as React from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { login } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
-import { CakeSlice, ShieldCheck } from "lucide-react";
+import { CakeSlice, Eye, EyeOff, ShieldCheck } from "lucide-react";
 
 type State = { error?: string; success?: string };
 
@@ -22,6 +23,7 @@ function SubmitBtn() {
 export default function LoginForm() {
   const searchParams = useSearchParams();
   const next = searchParams.get("next") ?? "";
+  const [showPassword, setShowPassword] = React.useState(false);
   const [state, formAction] = useFormState<State, FormData>(
     async (prev, fd) => {
       fd.append("next", next);
@@ -60,7 +62,30 @@ export default function LoginForm() {
             <Input type="email" name="email" placeholder="nama@email.com" required />
           </Field>
           <Field label="Kata Sandi" required>
-            <Input type="password" name="password" placeholder="••••••••" required />
+            <div className="relative">
+              <Input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                placeholder="••••••••"
+                required
+                className="pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-mutedbrown transition-colors hover:text-chocolate"
+                aria-label={
+                  showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+                }
+                aria-pressed={showPassword}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </Field>
           <SubmitBtn />
         </form>
