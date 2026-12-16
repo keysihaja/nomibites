@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  CakeSlice,
   Check,
   MessageCircle,
   Search,
