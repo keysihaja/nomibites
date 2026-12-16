@@ -15,7 +15,7 @@ export default async function AdminInventoryPage() {
   try {
     const supabase = createClient();
     const [ingredientsRes, productsRes] = await Promise.all([
-      supabase.from("ingredients").select("*").order("name"),
+      supabase.from("ingredients").select("*").eq("is_active", true).order("name"),
       supabase.from("products").select("*, product_categories(name)").order("name"),
     ]);
     ingredients = (ingredientsRes.data as Ingredient[]) ?? [];

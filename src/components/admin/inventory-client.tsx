@@ -68,13 +68,13 @@ export function InventoryClient({
       const { createClient } = await import("@/lib/supabase/client");
       const supabase = createClient();
       const [ingRes, prodRes] = await Promise.all([
-        supabase.from("ingredients").select("*").order("name"),
+        supabase.from("ingredients").select("*").eq("is_active", true).order("name"),
         supabase.from("products").select("*, product_categories(name)").order("name"),
       ]);
-      if (ingRes.data && ingRes.data.length > 0) {
+      if (ingRes.data) {
         setIngredients(ingRes.data);
       }
-      if (prodRes.data && prodRes.data.length > 0) {
+      if (prodRes.data) {
         setProducts(prodRes.data as unknown as Product[]);
       }
     } catch (e) {
