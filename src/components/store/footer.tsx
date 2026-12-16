@@ -24,7 +24,7 @@ export function StoreFooter({ settings = {} }: StoreFooterProps) {
               </span>
             </div>
             <p className="font-display italic text-caramel text-base">
-              &quot;Sweet Moments, Baked with Love.&quot;
+              &quot;A Little Bite of Happiness&quot;
             </p>
             <p className="text-xs text-cream/70 max-w-sm leading-relaxed">
               Nomibites menyajikan Whole Fudgy Brownies dan Fudgy Brownies in

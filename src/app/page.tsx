@@ -3,6 +3,12 @@ import { getCurrentUser } from "@/lib/auth";
 import { getStorefrontData } from "@/lib/menu/store";
 import { StoreNavbar } from "@/components/store/navbar";
 import { StoreFooter } from "@/components/store/footer";
+import { ProductImage } from "@/components/store/product-image";
+import {
+  productUnitLabel,
+  resolveProductFallbackImage,
+  resolveProductImage,
+} from "@/lib/menu/images";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatIDR } from "@/lib/utils";
@@ -77,15 +83,15 @@ export default async function HomePage() {
                 <div className="inline-flex items-center gap-2 rounded-full border border-caramel/40 bg-white/90 px-4 py-1.5 shadow-sm">
                   <Sparkles className="h-4 w-4 text-caramel" />
                   <span className="text-xs font-bold uppercase tracking-wider text-chocolate">
-                    Sweet treats • Fresh from the oven
+                    Cookies &amp; Brownie • Fresh from the oven
                   </span>
                 </div>
 
                 <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-chocolate sm:text-5xl lg:text-6xl">
-                  Camilan Manis untuk
+                  A Little Bite
                   <br />
                   <span className="italic font-normal text-caramel">
-                    Teman Setelah Kelas.
+                    of Happiness.
                   </span>
                 </h1>
 
@@ -275,27 +281,14 @@ export default async function HomePage() {
                         )}
                       </div>
 
-                      {product.image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={product.image_url}
-                          alt={product.name}
-                          className="h-full w-full rounded-2xl object-cover"
-                        />
-                      ) : (
-                        <div className="text-center">
-                          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-chocolate text-caramel shadow-md">
-                            {isCookies ? (
-                              <Cookie className="h-10 w-10" />
-                            ) : (
-                              <CakeSlice className="h-10 w-10" />
-                            )}
-                          </div>
-                          <span className="mt-3 inline-block rounded-full border border-caramel/30 bg-caramel/15 px-3 py-0.5 text-xs font-bold text-chocolate">
-                            {product.variant || "Homemade specialty"}
-                          </span>
-                        </div>
-                      )}
+                      <ProductImage
+                        src={resolveProductImage(product)}
+                        fallbackSrc={resolveProductFallbackImage(product)}
+                        alt={product.name}
+                        isCookies={isCookies}
+                        fallbackLabel={product.variant || "Homemade specialty"}
+                        variant="card"
+                      />
                     </div>
 
                     <CardContent className="flex flex-1 flex-col justify-between p-6">
@@ -320,7 +313,7 @@ export default async function HomePage() {
                             </p>
                           </div>
                           <span className="pb-1 text-[11px] text-mutedbrown">
-                            per pcs
+                            {productUnitLabel(product)}
                           </span>
                         </div>
 

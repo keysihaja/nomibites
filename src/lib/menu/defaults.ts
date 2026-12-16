@@ -77,7 +77,7 @@ export const DEFAULT_SITE_SETTINGS: Record<string, string> = {
   bank_name: "BCA",
   bank_account_number: "",
   bank_account_holder: "Nomibites",
-  store_note: "Camilan manis untuk teman setelah kelas.",
+  store_note: "A Little Bite of Happiness — Cookies & Brownie",
 };
 
 export const DEFAULT_HOME_FEEDBACK = [

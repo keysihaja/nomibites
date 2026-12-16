@@ -19,7 +19,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL("https://nomibitess.vercel.app"),
   title: {
-    default: "Nomibites — Sweet Moments, Baked with Love",
+    default: "Nomibites — A Little Bite of Happiness",
     template: "%s | Nomibites",
   },
   description:
