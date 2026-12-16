@@ -7,6 +7,7 @@ import {
   MOCK_PRODUCTS,
   MOCK_RECIPES,
   MOCK_INGREDIENTS,
+  alignMockRecipesWithCatalog,
 } from "@/lib/mock-admin-data";
 
 export const metadata = { title: "Produksi & Kalkulator - Nomibites Admin" };
@@ -45,8 +46,10 @@ export default async function AdminProductionPage() {
 
   if (orders.length === 0) orders = MOCK_PRODUCTION_ORDERS;
   if (products.length === 0) products = MOCK_PRODUCTS;
-  if (recipes.length === 0) recipes = MOCK_RECIPES;
   if (ingredients.length === 0) ingredients = MOCK_INGREDIENTS;
+  if (recipes.length === 0) {
+    recipes = alignMockRecipesWithCatalog(MOCK_RECIPES, products, ingredients);
+  }
 
   return (
     <ProductionClient

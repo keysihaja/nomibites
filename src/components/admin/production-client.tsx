@@ -78,6 +78,10 @@ export function ProductionClient({
     () => recipes.filter((r) => r.product_id === plannerProductId),
     [recipes, plannerProductId]
   );
+  const otherRecipes = React.useMemo(
+    () => recipes.filter((r) => r.product_id !== plannerProductId),
+    [recipes, plannerProductId]
+  );
   const selectedRecipe = React.useMemo(
     () => recipes.find((r) => r.id === plannerRecipeId) ?? null,
     [recipes, plannerRecipeId]
@@ -525,25 +529,36 @@ export function ProductionClient({
               selectedRecipe
                 ? `1 batch = ${selectedRecipe.batch_output_qty} pcs`
                 : plannerProductId && productRecipes.length === 0
-                  ? "Produk ini belum memiliki resep."
+                  ? "Belum ada resep khusus untuk produk ini; Anda tetap dapat memilih resep produk lain."
                   : undefined
             }
           >
             <Select
               value={plannerRecipeId}
               onChange={(e) => setPlannerRecipeId(e.target.value)}
-              disabled={!plannerProductId || productRecipes.length === 0}
+              disabled={!plannerProductId || recipes.length === 0}
             >
               <option value="">
-                {plannerProductId && productRecipes.length === 0
-                  ? "Belum ada resep untuk produk ini"
-                  : "Pilih resep..."}
+                {recipes.length === 0 ? "Belum ada resep tersedia" : "Pilih resep..."}
               </option>
-              {productRecipes.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name} {r.is_active ? "(Resep Aktif)" : ""} — {formatNumber(r.batch_output_qty)} pcs/batch
-                </option>
-              ))}
+              {productRecipes.length > 0 && (
+                <optgroup label="Resep Produk Ini">
+                  {productRecipes.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name} {r.is_active ? "(Resep Aktif)" : ""} — {formatNumber(r.batch_output_qty)} pcs/batch
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {otherRecipes.length > 0 && (
+                <optgroup label="Resep Produk Lainnya">
+                  {otherRecipes.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name} {r.is_active ? "(Resep Aktif)" : ""} — {formatNumber(r.batch_output_qty)} pcs/batch
+                    </option>
+                  ))}
+                </optgroup>
+              )}
             </Select>
             {plannerProductId && productRecipes.length === 0 && (
               <div className="mt-1.5">

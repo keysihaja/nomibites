@@ -660,3 +660,61 @@ export const MOCK_TRANSACTIONS: FinancialTransaction[] = [
     created_at: "2026-11-19T14:30:00Z",
   },
 ];
+
+/**
+ * Aligns fallback mock recipes with real database products and ingredients by name
+ * so the production calculator and recipe editor remain linked when recipes table is empty.
+ */
+export function alignMockRecipesWithCatalog(
+  recipes: typeof MOCK_RECIPES,
+  products: Product[],
+  ingredients: Ingredient[]
+) {
+  return recipes.map((recipe) => {
+    const recipeProdName = recipe.products?.name?.toLowerCase().trim() ?? "";
+    const matchedProduct =
+      products.find((p) => p.id === recipe.product_id) ??
+      products.find((p) => p.name.toLowerCase().trim() === recipeProdName) ??
+      products.find(
+        (p) =>
+          recipeProdName &&
+          (p.name.toLowerCase().includes(recipeProdName) ||
+            recipeProdName.includes(p.name.toLowerCase()))
+      );
+
+    const alignedItems = (recipe.recipe_items ?? []).map((item) => {
+      const mockName = item.ingredients?.name?.toLowerCase().trim() ?? "";
+      const matchedIng =
+        ingredients.find((i) => i.id === item.ingredient_id) ??
+        ingredients.find((i) => i.name.toLowerCase().trim() === mockName) ??
+        ingredients.find(
+          (i) =>
+            mockName &&
+            (mockName.includes(i.name.toLowerCase().trim()) ||
+              i.name.toLowerCase().trim().includes(mockName))
+        );
+
+      if (!matchedIng) return item;
+      return {
+        ...item,
+        ingredient_id: matchedIng.id,
+        ingredients: {
+          name: matchedIng.name,
+          unit: matchedIng.unit,
+          current_stock: Number(matchedIng.current_stock ?? 0),
+          min_stock: Number(matchedIng.min_stock ?? 0),
+          purchase_price: Number(matchedIng.purchase_price ?? 0),
+        },
+      };
+    });
+
+    return {
+      ...recipe,
+      product_id: matchedProduct ? matchedProduct.id : recipe.product_id,
+      products: matchedProduct
+        ? { name: matchedProduct.name, variant: matchedProduct.variant }
+        : recipe.products,
+      recipe_items: alignedItems,
+    };
+  });
+}
