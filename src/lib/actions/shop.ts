@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
 import { isMenuDatabaseConfigured } from "@/lib/menu/store";
-import { createOrderNeon, validatePromoCodeNeon } from "@/lib/orders/store";
+import { createOrderNeon, getOrderByPublicCodeNeon, validatePromoCodeNeon } from "@/lib/orders/store";
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "./products";
 
@@ -23,6 +23,9 @@ export interface CheckoutInput {
   notes?: string;
   payment_method?: string;
   promo_code: string;
+  pickup_date?: string | null;
+  pickup_time?: string | null;
+  terms_accepted?: boolean;
 }
 
 export interface CheckoutResult extends ActionResult {
@@ -30,6 +33,8 @@ export interface CheckoutResult extends ActionResult {
   orderId?: string;
   order_number?: string;
   orderNumber?: string;
+  public_code?: string;
+  publicCode?: string;
   total?: number;
   totalAmount?: number;
 }
@@ -44,6 +49,15 @@ function isSupabaseConfigured(): boolean {
 /**
  * Validate a promo code against a subtotal. Returns the discount, or an error.
  */
+export async function trackOrderByCode(code: string): Promise<{ error?: string; order?: Record<string, unknown> }> {
+  const trimmed = (code || "").trim();
+  if (!trimmed) return { error: "Masukkan kode lacak." };
+  if (!isMenuDatabaseConfigured()) return { error: "Layanan lacak belum tersedia." };
+  const order = await getOrderByPublicCodeNeon(trimmed);
+  if (!order) return { error: "Pesanan tidak ditemukan." };
+  return { order };
+}
+
 export async function validatePromoCode(
   code: string,
   subtotal: number
@@ -95,9 +109,23 @@ export async function validatePromoCode(
 export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> {
   if (!input.items.length) return { error: "Keranjang masih kosong." };
   if (!input.customer_name.trim()) return { error: "Nama wajib diisi." };
-  if (!input.customer_phone.trim()) return { error: "Nomor WhatsApp wajib diisi." };
+  const phoneRaw = (input.customer_phone || "").replace(/[\s\-()]/g, "");
+  if (!/^08\d{8,11}$/.test(phoneRaw)) {
+    return { error: "Nomor WhatsApp harus diawali 08 dan terdiri dari 10–13 digit angka." };
+  }
   if (input.fulfillment === "delivery" && !input.address.trim()) {
     return { error: "Alamat pengantaran wajib diisi." };
+  }
+  if (input.fulfillment === "pickup") {
+    const pd = (input.pickup_date || "").trim();
+    if (!pd) return { error: "Tanggal pengambilan wajib dipilih (Sabtu/Minggu)." };
+    const d = new Date(pd + "T00:00:00");
+    if (Number.isNaN(d.getTime()) || (d.getDay() !== 0 && d.getDay() !== 6)) {
+      return { error: "Pengambilan hanya tersedia pada hari Sabtu atau Minggu." };
+    }
+  }
+  if (input.terms_accepted !== true) {
+    return { error: "Anda harus menyetujui Syarat & Ketentuan sebelum memesan." };
   }
 
   if (isMenuDatabaseConfigured()) {
@@ -111,6 +139,9 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
       order_notes: input.notes || input.order_notes,
       payment_method: input.payment_method,
       promo_code: input.promo_code,
+      pickup_date: input.pickup_date ?? null,
+      pickup_time: input.pickup_time ?? null,
+      terms_accepted: input.terms_accepted === true,
     });
   }
 

@@ -79,7 +79,7 @@ export default async function HomePage() {
 
           <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
-              <div className="space-y-6 lg:col-span-7">
+              <div className="space-y-6 lg:col-span-7 animate-fade-in-up">
                 <div className="inline-flex items-center gap-2 rounded-full border border-caramel/40 bg-white/90 px-4 py-1.5 shadow-sm">
                   <Sparkles className="h-4 w-4 text-caramel" />
                   <span className="text-xs font-bold uppercase tracking-wider text-chocolate">

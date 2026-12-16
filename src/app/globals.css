@@ -25,3 +25,17 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #c58b52;
 }
+
+/* Subtle animations (respect reduced motion) */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up {
+    animation: none;
+  }
+}
