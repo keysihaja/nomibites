@@ -153,13 +153,23 @@ export default async function HomePage() {
                     Best seller
                   </div>
 
-                  <div className="relative flex aspect-[4/3] w-full flex-col items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-tr from-chocolate via-cocoa-dark to-[#4A2E1B] text-center text-cream shadow-inner">
-                    <ProductImage
-                      src="/images/products/whole-fudgy-brownies.jpg"
-                      alt="Whole Fudgy Brownies"
-                      variant="hero"
-                      className="h-full w-full object-cover"
-                    />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-gradient-to-tr from-chocolate via-cocoa-dark to-[#4A2E1B] text-center text-cream shadow-inner">
+                      <ProductImage
+                        src="/images/products/whole-fudgy-brownies.jpg"
+                        alt="Whole Fudgy Brownies"
+                        variant="hero"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-gradient-to-tr from-chocolate via-cocoa-dark to-[#4A2E1B] text-center text-cream shadow-inner">
+                      <ProductImage
+                        src="/images/products/fudgy-brownies-pieces.jpg"
+                        alt="Fudgy Brownies in Pieces"
+                        variant="hero"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
                   </div>
 
                   <div className="mt-5 space-y-2.5">
