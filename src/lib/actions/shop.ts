@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
 import { isMenuDatabaseConfigured } from "@/lib/menu/store";
-import { createOrderNeon, validatePromoCodeNeon } from "@/lib/orders/store";
+import { createOrderNeon, getOrderByPublicCodeNeon, validatePromoCodeNeon } from "@/lib/orders/store";
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "./products";
 
@@ -33,6 +33,8 @@ export interface CheckoutResult extends ActionResult {
   orderId?: string;
   order_number?: string;
   orderNumber?: string;
+  public_code?: string;
+  publicCode?: string;
   total?: number;
   totalAmount?: number;
 }
@@ -47,6 +49,15 @@ function isSupabaseConfigured(): boolean {
 /**
  * Validate a promo code against a subtotal. Returns the discount, or an error.
  */
+export async function trackOrderByCode(code: string): Promise<{ error?: string; order?: Record<string, unknown> }> {
+  const trimmed = (code || "").trim();
+  if (!trimmed) return { error: "Masukkan kode lacak." };
+  if (!isMenuDatabaseConfigured()) return { error: "Layanan lacak belum tersedia." };
+  const order = await getOrderByPublicCodeNeon(trimmed);
+  if (!order) return { error: "Pesanan tidak ditemukan." };
+  return { order };
+}
+
 export async function validatePromoCode(
   code: string,
   subtotal: number

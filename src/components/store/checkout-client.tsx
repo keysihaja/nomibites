@@ -68,6 +68,7 @@ export function CheckoutClient({
   const [orderResult, setOrderResult] = React.useState<{
     orderId: string;
     orderNumber: string;
+    publicCode?: string;
     totalAmount: number;
   } | null>(null);
 
@@ -164,6 +165,7 @@ export function CheckoutClient({
       setOrderResult({
         orderId: res.orderId,
         orderNumber: res.orderNumber,
+        publicCode: res.publicCode || res.public_code || undefined,
         totalAmount: res.totalAmount || finalTotal,
       });
     }
@@ -174,10 +176,11 @@ export function CheckoutClient({
     const waNumber = settings.contact_whatsapp?.replace(/[^0-9]/g, "") || "6281239982218";
     const pickupInfo =
       form.fulfillment === "pickup"
-        ? `\nMetode: Pickup (Janji via WA)\nTanggal: ${form.pickup_date || "-"}${form.pickup_time ? `\nJam: ${form.pickup_time}` : ""}`
+        ? `\nMetode: Ambil di tempat (koordinasi via WhatsApp)\nTanggal: ${form.pickup_date || "-"}${form.pickup_time ? `\nJam: ${form.pickup_time}` : ""}`
         : `\nMetode: Delivery`;
+    const publicCodeLine = orderResult.publicCode ? `\nKode Lacak: ${orderResult.publicCode}` : "";
     const waMsg = encodeURIComponent(
-      `Halo Nomibites, saya telah membuat pesanan baru.\nKode Pesanan: ${orderResult.orderNumber}\nTotal: ${formatIDR(orderResult.totalAmount)}${pickupInfo}\nMohon konfirmasinya ya!`
+      `Halo Nomibites, saya telah membuat pesanan baru.\nKode Pesanan: ${orderResult.orderNumber}${publicCodeLine}\nTotal: ${formatIDR(orderResult.totalAmount)}${pickupInfo}\nMohon konfirmasinya ya!`
     );
 
     return (
@@ -193,6 +196,11 @@ export function CheckoutClient({
           <p className="mt-1 text-sm text-mutedbrown">
             Nomor Pesanan: <strong className="font-mono text-chocolate text-base">{orderResult.orderNumber}</strong>
           </p>
+          {orderResult.publicCode && (
+            <p className="mt-1 text-sm text-mutedbrown">
+              Kode Lacak: <strong className="font-mono text-chocolate text-base">{orderResult.publicCode}</strong>
+            </p>
+          )}
         </div>
 
         {/* Payment info card */}
@@ -300,12 +308,13 @@ export function CheckoutClient({
               />
             </Field>
 
-            <Field label="Nomor WhatsApp" required hint="Wajib diawali 08, 10–13 digit angka (contoh: 081234567890)">
+            <Field label="Nomor WhatsApp" required hint="Hanya angka, diawali 08, panjang 10–13 digit (contoh: 081234567890)">
               <Input
                 required
                 placeholder="08xxxxxxxxxx"
+                inputMode="numeric"
                 value={form.customer_phone}
-                onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
+                onChange={(e) => setForm({ ...form, customer_phone: e.target.value.replace(/[^\d]/g, "") })}
               />
             </Field>
           </div>
@@ -344,10 +353,10 @@ export function CheckoutClient({
               />
               <div className="text-xs">
                 <p className="font-semibold text-chocolate flex items-center gap-1">
-                  <Store className="h-4 w-4 text-caramel" /> Pickup (Janji via WhatsApp)
+                  <Store className="h-4 w-4 text-caramel" /> Ambil di tempat (koordinasi via WhatsApp)
                 </p>
                 <p className="text-mutedbrown mt-1">
-                  Pilih tanggal Sabtu/Minggu dan jam opsional. Detail pengambilan akan dikonfirmasi lewat WhatsApp.
+                  Pilih tanggal Sabtu/Minggu dan jam opsional (kesepakatan akhir via WhatsApp). Koordinasi pengambilan dilakukan lewat WhatsApp; lokasi/detail tidak diatur di sini.
                 </p>
               </div>
             </label>
@@ -492,7 +501,7 @@ export function CheckoutClient({
           <div className="rounded-lg border border-caramel/30 bg-cream/30 p-3 text-[11px] text-mutedbrown space-y-2">
             <p className="font-semibold text-chocolate">Syarat & Ketentuan</p>
             <p className="leading-relaxed">
-              Barang yang sudah dibayar tidak bisa dikembalikan lagi, tidak menerima komplain karena barang yang dibuat sudah dipastikan baru dibuat dan dijamin dalam keadaan yang memenuhi standar bisnis F&B.
+              Barang yang sudah dibayar tidak dapat dikembalikan. Komplain tidak diterima karena pesanan dibuat baru dan dijamin memenuhi standar kebersihan dan keamanan pangan.
             </p>
             <label className="flex items-start gap-2 cursor-pointer text-chocolate">
               <input

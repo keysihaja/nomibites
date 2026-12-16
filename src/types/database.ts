@@ -207,6 +207,7 @@ export type GoodsReceiptItem = {
 export type Order = {
   id: string;
   order_number: string;
+  public_code?: string | null;
   customer_id: string | null;
   customer_name: string;
   customer_email: string | null;
