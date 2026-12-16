@@ -98,6 +98,24 @@ export async function getGoogleSheetsWebhookUrl(): Promise<string | null> {
   }
 }
 
+async function parseWebhookResponse(res: Response): Promise<{ ok: boolean; error?: string }> {
+  const text = await res.text();
+  if (!res.ok) {
+    return { ok: false, error: `HTTP ${res.status} dari Google Apps Script.` };
+  }
+  try {
+    const json = JSON.parse(text);
+    if (json && json.ok) return { ok: true };
+    return { ok: false, error: json?.error || "Respon Apps Script tidak menandakan sukses." };
+  } catch {
+    return {
+      ok: false,
+      error:
+        "URL Webhook mengembalikan halaman HTML error/login Google, bukan JSON. Pastikan di Apps Script: Deploy → New deployment → Execute as: Me → Who has access: Anyone (Siapa saja), lalu salin URL /exec yang baru.",
+    };
+  }
+}
+
 async function postToWebhook(payload: Record<string, any>): Promise<boolean> {
   try {
     const webhookUrl = await getGoogleSheetsWebhookUrl();
@@ -105,14 +123,18 @@ async function postToWebhook(payload: Record<string, any>): Promise<boolean> {
 
     const res = await fetch(webhookUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
         spreadsheetId: NOMIBITES_SPREADSHEET_ID,
         ...payload,
       }),
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(8000),
     });
-    return res.ok;
+    const parsed = await parseWebhookResponse(res);
+    if (!parsed.ok) {
+      console.error("Google Sheets webhook rejected:", parsed.error);
+    }
+    return parsed.ok;
   } catch (err) {
     console.error("Google Sheets webhook sync failed:", err);
     return false;
@@ -168,7 +190,7 @@ export async function syncAllDatabaseToGoogleSheets(): Promise<{
 
     const res = await fetch(webhookUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
         action: "sync_all",
         spreadsheetId: NOMIBITES_SPREADSHEET_ID,
@@ -180,8 +202,9 @@ export async function syncAllDatabaseToGoogleSheets(): Promise<{
       signal: AbortSignal.timeout(15000),
     });
 
-    if (!res.ok) {
-      return { error: `Gagal mengirim ke Google Sheets (HTTP ${res.status}).` };
+    const parsed = await parseWebhookResponse(res);
+    if (!parsed.ok) {
+      return { error: parsed.error || "Gagal menulis ke Google Spreadsheet." };
     }
 
     return {

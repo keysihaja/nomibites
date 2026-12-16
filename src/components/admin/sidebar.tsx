@@ -14,6 +14,7 @@ import {
   Store,
   CakeSlice,
   Settings,
+  Wallet,
   LogOut,
   Menu,
   X,
@@ -34,6 +35,7 @@ const CORE_NAV_ITEMS = [
 
 const SECONDARY_NAV_ITEMS = [
   { href: "/admin/sales", label: "Penjualan & Pesanan", icon: ShoppingCart },
+  { href: "/admin/finance", label: "Keuangan", icon: Wallet },
   { href: "/admin/consignment", label: "Konsinyasi Kantin", icon: Store },
   { href: "/admin/products", label: "Katalog Produk", icon: CakeSlice },
   { href: "/admin/settings", label: "Pengaturan Toko", icon: Settings },

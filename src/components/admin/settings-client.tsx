@@ -29,7 +29,12 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
   const [saving, setSaving] = React.useState(false);
   const [syncing, setSyncing] = React.useState(false);
 
-  const APPS_SCRIPT_CODE = `function doPost(e) {
+  const APPS_SCRIPT_CODE = `function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, status: "Nomibites Webhook Active" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
   var data = JSON.parse(e.postData.contents);
   var ss = SpreadsheetApp.openById(data.spreadsheetId || "11yj_DuNilr2Yifs81Jn_Ll4dkCUUStJ1Q3Oo47GvRk4");
 

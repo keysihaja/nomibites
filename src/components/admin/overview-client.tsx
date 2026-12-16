@@ -19,7 +19,9 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, Badge } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { OnboardingGuide, useAutoOnboarding } from "@/components/admin/onboarding-guide";
 import { formatIDR, formatDate, humanizeStatus, STATUS_STYLES } from "@/lib/utils";
+import { HelpCircle } from "lucide-react";
 import type { Order, ProductionOrder, FinancialTransaction, Ingredient, Product, InventoryMovement } from "@/types/database";
 
 interface OverviewProps {
@@ -54,32 +56,95 @@ export function OverviewClient({
   activeProductions,
   lowStockMaterials,
 }: OverviewProps) {
+  const { open: guideOpen, setOpen: setGuideOpen } = useAutoOnboarding();
+
   return (
     <div className="space-y-6">
+      <OnboardingGuide open={guideOpen} onClose={() => setGuideOpen(false)} />
+
       {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold text-chocolate sm:text-3xl">
-            Dashboard Manajemen Nomibites
+            Dashboard Nomibites
           </h1>
           <p className="mt-1 text-sm text-mutedbrown">
-            Ringkasan operasional harian: stok bahan baku, resep, produksi, dan produk jadi.
+            Pantau stok bahan, hitung produksi, dan kelola pesanan dengan mudah.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setGuideOpen(true)}
+            className="border-caramel/40 text-chocolate hover:bg-cream gap-1.5"
+          >
+            <HelpCircle className="h-4 w-4 text-caramel" />
+            Panduan Awal
+          </Button>
           <Link href="/admin/production">
             <Button size="sm" className="bg-caramel hover:bg-caramel-dark text-white gap-1.5">
               <Factory className="h-4 w-4" />
               Kalkulator Produksi
             </Button>
           </Link>
-          <Link href="/admin/inventory">
-            <Button size="sm" variant="outline" className="border-caramel/40 text-chocolate hover:bg-cream gap-1.5">
-              <Boxes className="h-4 w-4" />
-              Kelola Bahan
-            </Button>
-          </Link>
         </div>
+      </div>
+
+      {/* Simple 4-Step Quick Guide Strip for New Users */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Link
+          href="/admin/inventory"
+          className="group rounded-xl border border-caramel/20 bg-white p-3.5 shadow-xs transition hover:border-caramel"
+        >
+          <span className="inline-block rounded-md bg-caramel/15 px-2 py-0.5 text-[10px] font-bold text-caramel">
+            1. Bahan Baku
+          </span>
+          <p className="mt-1.5 text-sm font-semibold text-chocolate group-hover:text-caramel">
+            Cek & Tambah Stok
+          </p>
+          <p className="mt-0.5 text-[11px] text-mutedbrown">Catat bahan yang tersedia</p>
+        </Link>
+
+        <Link
+          href="/admin/recipes"
+          className="group rounded-xl border border-caramel/20 bg-white p-3.5 shadow-xs transition hover:border-caramel"
+        >
+          <span className="inline-block rounded-md bg-caramel/15 px-2 py-0.5 text-[10px] font-bold text-caramel">
+            2. Resep Produk
+          </span>
+          <p className="mt-1.5 text-sm font-semibold text-chocolate group-hover:text-caramel">
+            Atur Takaran Bahan
+          </p>
+          <p className="mt-0.5 text-[11px] text-mutedbrown">Komposisi tiap 1 batch</p>
+        </Link>
+
+        <Link
+          href="/admin/production"
+          className="group rounded-xl border border-caramel/20 bg-white p-3.5 shadow-xs transition hover:border-caramel"
+        >
+          <span className="inline-block rounded-md bg-caramel/15 px-2 py-0.5 text-[10px] font-bold text-caramel">
+            3. Produksi
+          </span>
+          <p className="mt-1.5 text-sm font-semibold text-chocolate group-hover:text-caramel">
+            Hitung Kebutuhan Bahan
+          </p>
+          <p className="mt-0.5 text-[11px] text-mutedbrown">Otomatis cek bahan kurang</p>
+        </Link>
+
+        <Link
+          href="/admin/finance"
+          className="group rounded-xl border border-caramel/20 bg-white p-3.5 shadow-xs transition hover:border-caramel"
+        >
+          <span className="inline-block rounded-md bg-caramel/15 px-2 py-0.5 text-[10px] font-bold text-caramel">
+            4. Keuangan & Sales
+          </span>
+          <p className="mt-1.5 text-sm font-semibold text-chocolate group-hover:text-caramel">
+            Pantau Kas & Spreadsheet
+          </p>
+          <p className="mt-0.5 text-[11px] text-mutedbrown">Pemasukan & pengeluaran</p>
+        </Link>
       </div>
 
       {/* 4 Core MVP Metrics */}
