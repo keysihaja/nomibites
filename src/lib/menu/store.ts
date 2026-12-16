@@ -215,7 +215,8 @@ export async function getAdminMenuData(): Promise<AdminMenuData> {
         select p.*, c.name as category_name
         from public.products p
         left join public.product_categories c on c.id = p.category_id
-        order by p.is_active desc, c.name asc, p.name asc
+        where p.is_active = true
+        order by c.name asc, p.name asc
       `,
       sql`select * from public.product_categories order by name asc`,
     ]);

@@ -16,7 +16,7 @@ export default async function AdminFinishedGoodsPage() {
   try {
     const supabase = createClient();
     const [productsRes, consignmentRes, ordersRes] = await Promise.all([
-      supabase.from("products").select("*, product_categories(name)").order("name"),
+      supabase.from("products").select("*, product_categories(name)").eq("is_active", true).order("name"),
       supabase.from("consignment_items").select("product_id, deposited_qty, sold_qty, remaining_qty"),
       supabase.from("order_items").select("product_id, quantity"),
     ]);
