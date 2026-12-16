@@ -387,20 +387,31 @@ const auth = {
     options?: { data?: Record<string, any> };
   }) {
     try {
-      const fullName = options?.data?.full_name ?? email.split("@")[0];
-      const phone = options?.data?.phone ?? null;
+      const normalizedEmail = email.trim().toLowerCase();
+      const existing = await query<any>(
+        "select id from auth.users where lower(email) = $1::text limit 1",
+        [normalizedEmail]
+      );
+      if (existing.rows.length > 0) {
+        return {
+          data: { user: null, session: null },
+          error: { message: "Email sudah terdaftar. Silakan masuk dengan akun Anda." },
+        };
+      }
+
+      const fullName = String(options?.data?.full_name ?? normalizedEmail.split("@")[0]);
+      const phone = options?.data?.phone ? String(options.data.phone) : null;
       const { rows } = await query<any>(
         `insert into auth.users (email, password_hash, raw_user_meta_data)
-         values ($1, crypt($2, gen_salt('bf')), jsonb_build_object('full_name', $3, 'phone', $4))
-         on conflict (email) do update set password_hash = crypt($2, gen_salt('bf'))
+         values ($1::text, crypt($2::text, gen_salt('bf')), jsonb_build_object('full_name', $3::text, 'phone', $4::text))
          returning id, email`,
-        [email, password, fullName, phone]
+        [normalizedEmail, password, fullName, phone]
       );
       const user = rows[0];
       await query(
         `insert into public.profiles (id, full_name, phone, role)
-         values ($1, $2, $3, 'customer')
-         on conflict (id) do update set full_name = $2, phone = coalesce($3, profiles.phone)`,
+         values ($1::uuid, $2::text, $3::text, 'customer')
+         on conflict (id) do update set full_name = $2::text, phone = coalesce($3::text, profiles.phone)`,
         [user.id, fullName, phone],
         user.id
       );

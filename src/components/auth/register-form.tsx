@@ -5,7 +5,7 @@ import Link from "next/link";
 import { register } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
-import { CakeSlice, ShieldCheck } from "lucide-react";
+import { CakeSlice } from "lucide-react";
 
 type State = { error?: string; success?: string };
 
@@ -31,7 +31,7 @@ export default function RegisterForm() {
           </span>
         </Link>
         <p className="mt-2 text-sm text-mutedbrown">
-          Daftar akun pemilik / admin Nomibites
+          Daftar akun pelanggan Nomibites
         </p>
       </div>
 
@@ -53,7 +53,7 @@ export default function RegisterForm() {
           <Field label="Alamat Email" required>
             <Input type="email" name="email" placeholder="kashavlin@gmail.com" required />
           </Field>
-          <Field label="Nomor WhatsApp / HP" hint="Untuk koordinasi bisnis & pesanan">
+          <Field label="Nomor WhatsApp / HP" hint="Untuk info pesanan & pengiriman">
             <Input name="phone" placeholder="0812-3998-2218" />
           </Field>
           <Field label="Kata Sandi" required hint="Minimal 6 karakter">
@@ -64,19 +64,6 @@ export default function RegisterForm() {
           </Field>
           <SubmitBtn />
         </form>
-
-        <div className="mt-4 pt-4 border-t border-cream-dark">
-          <Link href="/admin">
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full border-caramel/40 text-chocolate hover:bg-cream text-xs gap-1.5"
-            >
-              <ShieldCheck className="h-4 w-4 text-caramel" />
-              Buka Langsung Panel Admin (Mode Client / Demo)
-            </Button>
-          </Link>
-        </div>
 
         <p className="mt-4 text-center text-xs text-mutedbrown">
           Sudah memiliki akun?{" "}

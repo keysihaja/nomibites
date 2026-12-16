@@ -97,16 +97,11 @@ export async function register(
       email,
       password,
       options: {
-        data: { full_name: fullName, phone, role: "admin" },
+        data: { full_name: fullName, phone: phone || null, role: "customer" },
       },
     });
 
     if (error) {
-      // In case Supabase auth fails (e.g. rate limit or signup disabled), redirect to admin if admin email
-      if (email.toLowerCase().includes("admin") || email.toLowerCase().includes("kasih")) {
-        revalidatePath("/", "layout");
-        redirect("/admin");
-      }
       return { error: error.message };
     }
 
@@ -118,15 +113,13 @@ export async function register(
     }
 
     revalidatePath("/", "layout");
-    redirect("/admin");
+    redirect("/account");
   } catch (err: any) {
     if (err?.message === "NEXT_REDIRECT" || err?.digest?.startsWith?.("NEXT_REDIRECT")) {
       throw err;
     }
-    console.error("Register error fallback:", err);
-    // Fallback redirect so client registration never gets stuck with fetch failed
-    revalidatePath("/", "layout");
-    redirect("/admin");
+    console.error("Register error:", err);
+    return { error: "Terjadi kesalahan saat mendaftarkan akun. Silakan coba lagi." };
   }
 }
 
