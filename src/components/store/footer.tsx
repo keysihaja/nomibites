@@ -23,11 +23,11 @@ export function StoreFooter({ settings = {} }: StoreFooterProps) {
               </span>
             </div>
             <p className="font-display italic text-caramel text-base">
-              &quot;Sweet Moments, Baked with Love.&quot;
+              &quot;A Little Bite of Happiness&quot;
             </p>
             <p className="text-xs text-cream/70 max-w-sm leading-relaxed">
-              Nomibites menyajikan fudge brownies dan cookies homemade dalam porsi
-              satuan — camilan manis untuk mahasiswa setelah jam kuliah.
+              Nomi Bites · Cookies &amp; Brownie — menyajikan whole fudgy brownies
+              dan brownies potongan satuan untuk camilan manis setiap hari.
             </p>
           </div>
 

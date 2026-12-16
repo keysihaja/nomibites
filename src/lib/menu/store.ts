@@ -125,17 +125,16 @@ function fallbackStorefront(): StorefrontData {
 }
 
 function withWholeBrownies(products: MenuProduct[]): MenuProduct[] {
-  const wholeDefault = DEFAULT_MENU_PRODUCTS.find(
-    (p) => p.slug === "whole-fudgy-brownies"
-  );
-  if (
-    wholeDefault &&
-    products.length > 0 &&
-    !products.some((p) => p.slug === "whole-fudgy-brownies")
-  ) {
-    return [wholeDefault, ...products];
-  }
-  return products;
+  const partnerSlugs = ["whole-fudgy-brownies", "fudgy-brownies-pieces"];
+  const missing = partnerSlugs
+    .map((slug) => DEFAULT_MENU_PRODUCTS.find((p) => p.slug === slug))
+    .filter(
+      (p): p is MenuProduct =>
+        Boolean(p) && !products.some((existing) => existing.slug === p!.slug)
+    );
+  return products.length > 0 && missing.length > 0
+    ? [...missing, ...products]
+    : products;
 }
 
 export async function getStorefrontData(): Promise<StorefrontData> {

@@ -5,6 +5,7 @@ import { CakeSlice, Cookie } from "lucide-react";
 
 interface ProductImageProps {
   src: string | null;
+  fallbackSrc?: string | null;
   alt: string;
   isCookies?: boolean;
   fallbackLabel?: string;
@@ -14,30 +15,42 @@ interface ProductImageProps {
 
 /**
  * Renders a product photograph when available and falls back to the
- * existing icon/badge visual if the file has not been added yet.
+ * partner/icon visual if the file has not been added yet.
  */
 export function ProductImage({
   src,
+  fallbackSrc = null,
   alt,
   isCookies = false,
   fallbackLabel,
   className = "h-full w-full rounded-2xl object-cover",
   variant = "card",
 }: ProductImageProps) {
-  const [failed, setFailed] = React.useState(false);
+  const [stage, setStage] = React.useState<"primary" | "fallback" | "icon">(
+    src ? "primary" : fallbackSrc ? "fallback" : "icon"
+  );
 
   React.useEffect(() => {
-    setFailed(false);
-  }, [src]);
+    setStage(src ? "primary" : fallbackSrc ? "fallback" : "icon");
+  }, [src, fallbackSrc]);
 
-  if (src && !failed) {
+  const activeSrc =
+    stage === "primary" ? src : stage === "fallback" ? fallbackSrc : null;
+
+  if (activeSrc) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={src}
+        src={activeSrc}
         alt={alt}
         className={className}
-        onError={() => setFailed(true)}
+        onError={() => {
+          if (stage === "primary" && fallbackSrc && fallbackSrc !== src) {
+            setStage("fallback");
+          } else {
+            setStage("icon");
+          }
+        }}
       />
     );
   }

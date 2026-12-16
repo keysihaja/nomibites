@@ -17,7 +17,11 @@ import { useCart } from "@/lib/cart-context";
 import { useToast } from "@/components/ui/toast";
 import { formatIDR } from "@/lib/utils";
 import { ProductImage } from "@/components/store/product-image";
-import { productUnitLabel, resolveProductImage } from "@/lib/menu/images";
+import {
+  productUnitLabel,
+  resolveProductFallbackImage,
+  resolveProductImage,
+} from "@/lib/menu/images";
 import type { Product, ProductCategory } from "@/types/database";
 
 interface CatalogClientProps {
@@ -238,6 +242,7 @@ export function CatalogClient({
 
                   <ProductImage
                     src={resolveProductImage(product)}
+                    fallbackSrc={resolveProductFallbackImage(product)}
                     alt={product.name}
                     isCookies={isCookies}
                     fallbackLabel={product.variant || "Satuan"}

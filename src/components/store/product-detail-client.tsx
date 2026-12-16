@@ -21,6 +21,7 @@ import { ProductImage } from "@/components/store/product-image";
 import {
   parseProductVariants,
   productUnitLabel,
+  resolveProductFallbackImage,
   resolveProductImage,
 } from "@/lib/menu/images";
 import type { Product, Feedback } from "@/types/database";
@@ -54,6 +55,7 @@ export function ProductDetailClient({
   const isCookies =
     product.product_categories?.name?.toLowerCase() === "cookies";
   const imageSrc = resolveProductImage(product);
+  const fallbackImageSrc = resolveProductFallbackImage(product);
   const unitLabel = productUnitLabel(product);
 
   const waNumber = whatsapp?.replace(/[^0-9]/g, "") || "6281239982218";
@@ -107,6 +109,7 @@ export function ProductDetailClient({
         <div className="aspect-square w-full rounded-2xl border border-caramel/20 bg-gradient-to-br from-cream to-cream-dark p-8 flex flex-col items-center justify-center text-center shadow-sm">
           <ProductImage
             src={imageSrc}
+            fallbackSrc={fallbackImageSrc}
             alt={product.name}
             isCookies={isCookies}
             fallbackLabel={selectedVariant || product.product_categories?.name || "Menu"}

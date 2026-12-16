@@ -7,6 +7,7 @@ import type { Product } from "@/types/database";
  */
 export const PRODUCT_IMAGE_BY_SLUG: Record<string, string> = {
   "whole-fudgy-brownies": "/images/products/whole-fudgy-brownies.jpg",
+  "fudgy-brownies-pieces": "/images/products/fudgy-brownies-pieces.jpg",
   "fudge-brownies-choco-chip": "/images/products/fudge-brownies-choco-chip.jpg",
   "fudge-brownies-oreo": "/images/products/fudge-brownies-oreo.jpg",
   "fudge-brownies-classic": "/images/products/fudge-brownies-classic.jpg",
@@ -18,6 +19,19 @@ export function resolveProductImage(
   product: Pick<Product, "slug" | "image_url">
 ): string | null {
   return product.image_url || PRODUCT_IMAGE_BY_SLUG[product.slug] || null;
+}
+
+export function resolveProductFallbackImage(
+  product: Pick<Product, "slug" | "name">
+): string | null {
+  if (isWholeBrownie(product)) return "/images/products/whole-fudgy-brownies.jpg";
+  if (
+    product.slug.includes("brownies") ||
+    product.name.toLowerCase().includes("brownies")
+  ) {
+    return "/images/products/fudgy-brownies-pieces.jpg";
+  }
+  return null;
 }
 
 export function isWholeBrownie(product: Pick<Product, "slug" | "name">): boolean {
