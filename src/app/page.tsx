@@ -448,7 +448,7 @@ export default async function HomePage() {
                   </h3>
                   <p className="max-w-2xl text-sm leading-relaxed text-cocoa">
                     {settings.store_note ||
-                      "Camilan manis untuk teman setelah kelas."}{" "}
+                      "A Little Bite of Happiness."}{" "}
                     Pesan lewat website atau WhatsApp, lalu pilih pickup atau
                     pengantaran di sekitar kampus.
                   </p>
