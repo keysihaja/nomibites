@@ -10,7 +10,7 @@ import { Badge, Modal, ConfirmDialog, Card } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toast";
 import { createManualTransaction, deleteManualTransaction } from "@/lib/actions/finance";
 import { formatIDR, formatDate, humanizeStatus } from "@/lib/utils";
-import { Plus, Download, Trash2, ArrowUpCircle, ArrowDownCircle, Wallet } from "lucide-react";
+import { Plus, Download, Trash2, ArrowUpCircle, ArrowDownCircle, Wallet, FileSpreadsheet } from "lucide-react";
 import type { FinancialTransaction, ExpenseCategory } from "@/types/database";
 
 const INCOME_CATEGORIES = [
@@ -165,6 +165,15 @@ export function FinanceClient({
             <Button variant="outline" onClick={exportCsv}>
               <Download className="h-4 w-4" /> Export CSV
             </Button>
+            <a
+              href="https://docs.google.com/spreadsheets/d/11yj_DuNilr2Yifs81Jn_Ll4dkCUUStJ1Q3Oo47GvRk4/edit#gid=1269734686"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Button variant="outline" type="button">
+                <FileSpreadsheet className="h-4 w-4" /> Access Finance Database
+              </Button>
+            </a>
             <Button onClick={() => setAddOpen(true)}>
               <Plus className="h-4 w-4" /> Add Transaction
             </Button>
