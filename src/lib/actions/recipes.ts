@@ -88,6 +88,7 @@ export async function saveRecipe(input: RecipeInput): Promise<ActionResult> {
   }
 
   revalidatePath("/admin/recipes");
+  revalidatePath("/admin/production");
   return { success: input.id ? "Recipe updated." : "Recipe created." };
 }
 
@@ -113,6 +114,7 @@ export async function setRecipeActive(recipeId: string, productId: string): Prom
   }
 
   revalidatePath("/admin/recipes");
+  revalidatePath("/admin/production");
   return { success: "Active recipe version updated." };
 }
 
@@ -137,5 +139,6 @@ export async function deleteRecipe(recipeId: string): Promise<ActionResult> {
   if (error) return { error: error.message };
 
   revalidatePath("/admin/recipes");
+  revalidatePath("/admin/production");
   return { success: "Recipe deleted." };
 }

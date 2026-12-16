@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   Table, THead, TH, TBody, TR, TD,
   LoadingState, EmptyState, ErrorState, PageHeader,
@@ -126,12 +127,20 @@ export function ProductionClient({
     }
   }, []);
 
+  const findDefaultRecipe = React.useCallback(
+    (productId: string) =>
+      recipes.find((r) => r.product_id === productId && r.is_active) ??
+      recipes.find((r) => r.product_id === productId) ??
+      null,
+    [recipes]
+  );
+
   const openPlanner = () => {
     const firstActiveProduct = products.find((p) => p.is_active);
     const prodId = firstActiveProduct?.id ?? "";
     setPlannerProductId(prodId);
 
-    const activeRec = recipes.find((r) => r.product_id === prodId && r.is_active);
+    const activeRec = findDefaultRecipe(prodId);
     setPlannerRecipeId(activeRec?.id ?? "");
 
     setBatchesInput("1");
@@ -493,9 +502,7 @@ export function ProductionClient({
               onChange={(e) => {
                 const pId = e.target.value;
                 setPlannerProductId(pId);
-                const active = recipes.find(
-                  (r) => r.product_id === pId && r.is_active
-                );
+                const active = findDefaultRecipe(pId);
                 setPlannerRecipeId(active?.id ?? "");
               }}
             >
@@ -511,19 +518,43 @@ export function ProductionClient({
             </Select>
           </Field>
 
-          <Field label="Resep Terkait" required hint={selectedRecipe ? `1 batch = ${selectedRecipe.batch_output_qty} pcs` : undefined}>
+          <Field
+            label="Resep Terkait"
+            required
+            hint={
+              selectedRecipe
+                ? `1 batch = ${selectedRecipe.batch_output_qty} pcs`
+                : plannerProductId && productRecipes.length === 0
+                  ? "Produk ini belum memiliki resep."
+                  : undefined
+            }
+          >
             <Select
               value={plannerRecipeId}
               onChange={(e) => setPlannerRecipeId(e.target.value)}
-              disabled={!plannerProductId}
+              disabled={!plannerProductId || productRecipes.length === 0}
             >
-              <option value="">Pilih resep...</option>
+              <option value="">
+                {plannerProductId && productRecipes.length === 0
+                  ? "Belum ada resep untuk produk ini"
+                  : "Pilih resep..."}
+              </option>
               {productRecipes.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.name} {r.is_active ? "(Resep Aktif)" : ""} — {formatNumber(r.batch_output_qty)} pcs/batch
                 </option>
               ))}
             </Select>
+            {plannerProductId && productRecipes.length === 0 && (
+              <div className="mt-1.5">
+                <Link
+                  href="/admin/recipes"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-caramel-dark hover:underline"
+                >
+                  Hubungkan atau buat di Resep Produk <ArrowRight className="h-3 w-3" />
+                </Link>
+              </div>
+            )}
           </Field>
 
           <Field label="Metode Input Target">
