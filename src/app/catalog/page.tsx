@@ -3,12 +3,12 @@ import { getStorefrontData } from "@/lib/menu/store";
 import { StoreNavbar } from "@/components/store/navbar";
 import { StoreFooter } from "@/components/store/footer";
 import { CatalogClient } from "@/components/store/catalog-client";
-import { Cookie, Sparkles, Wallet } from "lucide-react";
+import { Sparkles, Wallet } from "lucide-react";
 
 export const metadata = {
   title: "Menu Satuan - Nomibites",
   description:
-    "Menu satuan Nomibites: fudge brownies choco chip, oreo, dan cookies homemade untuk camilan setelah kelas.",
+    "Menu satuan Nomibites: fudge brownies classic, choco chip, dan oreo untuk camilan setelah kelas.",
 };
 export const dynamic = "force-dynamic";
 
@@ -41,20 +41,16 @@ export default async function CatalogPage() {
                 Camilan Manis, Dijual per Pcs
               </h1>
               <p className="text-sm leading-relaxed text-cocoa">
-                Pilih brownies atau cookies favoritmu. Semua dipanggang fresh
-                dalam batch kecil — pas untuk camilan setelah kelas atau teman
-                nugas.
+                Pilih fudge brownies favoritmu — classic, choco chip, atau oreo.
+                Semua dipanggang fresh dalam batch kecil — pas untuk camilan
+                setelah kelas atau teman nugas.
               </p>
             </div>
 
-            <div className="mx-auto mt-8 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="mx-auto mt-8 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="flex items-center gap-2 rounded-xl border border-caramel/20 bg-white p-3 text-xs text-cocoa">
                 <Wallet className="h-4 w-4 shrink-0 text-caramel" />
                 Harga satuan transparan
-              </div>
-              <div className="flex items-center gap-2 rounded-xl border border-caramel/20 bg-white p-3 text-xs text-cocoa">
-                <Cookie className="h-4 w-4 shrink-0 text-caramel" />
-                Cookies: harga segera diumumkan
               </div>
               <div className="flex items-center gap-2 rounded-xl border border-caramel/20 bg-white p-3 text-xs text-cocoa">
                 <Sparkles className="h-4 w-4 shrink-0 text-caramel" />

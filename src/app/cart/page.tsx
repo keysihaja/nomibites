@@ -39,7 +39,7 @@ export default async function CartPage() {
               Keranjang Belanja
             </h1>
             <p className="mt-1 text-sm text-mutedbrown">
-              Periksa item dan jumlah brownies & cookies pilihanmu sebelum checkout.
+              Periksa item dan jumlah fudge brownies pilihanmu sebelum checkout.
             </p>
           </div>
 

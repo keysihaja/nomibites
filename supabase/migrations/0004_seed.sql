@@ -4,10 +4,9 @@
 -- rates and contacts are intentionally left for the Admin to fill in.
 -- =============================================================================
 
--- Product categories (interview: Brownies & Cookies) ---------------------------
+-- Product categories (interview: Brownies) -------------------------------------
 insert into public.product_categories (name, slug, description) values
-  ('Brownies', 'brownies', 'Fudge brownies variants'),
-  ('Cookies',  'cookies',  'Cookies variants');
+  ('Brownies', 'brownies', 'Fudge brownies variants');
 
 -- Initial products (interview). Prices stay 0 & unavailable until Admin sets them.
 insert into public.products (name, slug, variant, category_id, description, selling_price, is_available)
@@ -16,9 +15,7 @@ from (values
   ('Fudge Brownies Choco Chip', 'fudge-brownies-choco-chip', 'Choco Chip',
    'Brownies', 'Fudge brownies with choco chip. Made by Nomibites.', 'Brownies'),
   ('Fudge Brownies Oreo', 'fudge-brownies-oreo', 'Oreo',
-   'Brownies', 'Fudge brownies with Oreo. Made by Nomibites.', 'Brownies'),
-  ('Cookies', 'cookies', 'Original',
-   'Cookies', 'Nomibites cookies.', 'Cookies')
+   'Brownies', 'Fudge brownies with Oreo. Made by Nomibites.', 'Brownies')
 ) as v(name, slug, variant, category, description)
 join public.product_categories c on c.name = v.category;
 

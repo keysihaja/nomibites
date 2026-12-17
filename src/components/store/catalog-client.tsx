@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  AlertCircle,
   CakeSlice,
   Check,
   MessageCircle,
@@ -46,8 +45,8 @@ export function CatalogClient({
   const [justAdded, setJustAdded] = React.useState<string | null>(null);
 
   const waNumber = whatsapp?.replace(/[^0-9]/g, "") || "6281239982218";
-  const waAskCookies = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    "Halo Nomibites! Saya mau tanya harga menu cookies."
+  const waAskPrice = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+    "Halo Nomibites! Saya mau tanya harga menu yang tersedia."
   )}`;
 
   const filtered = React.useMemo(() => {
@@ -171,7 +170,7 @@ export function CatalogClient({
           <div className="relative w-full sm:max-w-sm">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mutedbrown" />
             <Input
-              placeholder="Cari brownies, cookies..."
+              placeholder="Cari brownies, varian..."
               className="bg-white pl-9"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -211,8 +210,6 @@ export function CatalogClient({
             const outOfStock =
               !product.is_available || (product.stock_qty ?? 0) <= 0;
             const hasPrice = product.selling_price > 0;
-            const isCookies =
-              product.product_categories?.name?.toLowerCase() === "cookies";
 
             return (
               <Card
@@ -245,7 +242,6 @@ export function CatalogClient({
                     src={resolveProductImage(product)}
                     fallbackSrc={resolveProductFallbackImage(product)}
                     alt={product.name}
-                    isCookies={isCookies}
                     fallbackLabel={product.variant || "Satuan"}
                     variant="card"
                   />
@@ -279,14 +275,6 @@ export function CatalogClient({
                       </span>
                     </div>
 
-                    {!hasPrice && (
-                      <p className="mb-3 flex items-start gap-1.5 rounded-lg bg-amber-50 p-2 text-[11px] leading-relaxed text-amber-800">
-                        <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                        Harga cookies masih dihitung (sekitar belasan ribu).
-                        Tanya admin untuk info terbaru.
-                      </p>
-                    )}
-
                     <div className="grid grid-cols-2 gap-2">
                       <Link href={`/products/${product.id}`} className="w-full">
                         <Button variant="secondary" size="sm" className="w-full">
@@ -318,7 +306,7 @@ export function CatalogClient({
                         </Button>
                       ) : (
                         <a
-                          href={waAskCookies}
+                          href={waAskPrice}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="w-full"

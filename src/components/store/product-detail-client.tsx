@@ -52,8 +52,6 @@ export function ProductDetailClient({
   const isOutOfStock = !product.is_available || stock <= 0;
   const hasPrice = product.selling_price > 0;
   const canOrder = !isOutOfStock && hasPrice;
-  const isCookies =
-    product.product_categories?.name?.toLowerCase() === "cookies";
   const imageSrc = resolveProductImage(product);
   const fallbackImageSrc = resolveProductFallbackImage(product);
   const unitLabel = productUnitLabel(product);
@@ -111,7 +109,6 @@ export function ProductDetailClient({
             src={imageSrc}
             fallbackSrc={fallbackImageSrc}
             alt={product.name}
-            isCookies={isCookies}
             fallbackLabel={selectedVariant || product.product_categories?.name || "Menu"}
             variant="detail"
             className="h-full w-full rounded-xl object-cover"

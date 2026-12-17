@@ -18,7 +18,6 @@ import {
   CakeSlice,
   CheckCircle2,
   Clock,
-  Cookie,
   Flame,
   GraduationCap,
   Heart,
@@ -51,15 +50,12 @@ export default async function HomePage() {
     "Halo Nomibites! Saya mau pesan camilan manis untuk hari ini."
   )}`;
   const waAskUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    "Halo Nomibites! Saya mau tanya harga menu cookies."
+    "Halo Nomibites! Saya mau tanya harga menu yang tersedia."
   )}`;
 
   const featured = products.filter((p) => p.is_active).slice(0, 3);
   const brownies = products.filter(
     (p) => p.product_categories?.name?.toLowerCase() === "brownies"
-  );
-  const cookies = products.filter(
-    (p) => p.product_categories?.name?.toLowerCase() === "cookies"
   );
 
   return (
@@ -89,7 +85,7 @@ export default async function HomePage() {
                 <div className="inline-flex items-center gap-2 rounded-full border border-caramel/40 bg-white/90 px-4 py-1.5 shadow-sm">
                   <Sparkles className="h-4 w-4 text-caramel" />
                   <span className="text-xs font-bold uppercase tracking-wider text-chocolate">
-                    Cookies &amp; Brownie • Fresh from the oven
+                    Fudge Brownies • Fresh from the oven
                   </span>
                 </div>
 
@@ -102,10 +98,10 @@ export default async function HomePage() {
                 </h1>
 
                 <p className="max-w-xl text-base leading-relaxed text-cocoa sm:text-lg">
-                  <strong>Nomibites</strong> menghadirkan fudge brownies legit dan
-                  cookies homemade dalam porsi satuan. Dibuat fresh dalam batch
-                  kecil, pas untuk kamu yang butuh camilan manis setelah jam
-                  kuliah atau teman nugas di kosan.
+                  <strong>Nomibites</strong> menghadirkan fudge brownies legit
+                  dalam porsi satuan — classic, choco chip, dan oreo. Dibuat
+                  fresh dalam batch kecil, pas untuk kamu yang butuh camilan
+                  manis setelah jam kuliah atau teman nugas di kosan.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -254,16 +250,13 @@ export default async function HomePage() {
                 Pilih Camilanmu, Satu per Satu
               </h2>
               <p className="text-sm leading-relaxed text-cocoa">
-                Brownies dengan varian choco chip dan oreo, plus cookies yang
-                harganya segera diumumkan. Semua dibuat dengan cokelat dan butter
-                pilihan.
+                Fudge brownies dengan varian classic, choco chip, dan oreo.
+                Semua dibuat dengan cokelat dan butter pilihan.
               </p>
             </div>
 
             <div className="mt-12 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
               {products.slice(0, 7).map((product) => {
-                const isCookies =
-                  product.product_categories?.name?.toLowerCase() === "cookies";
                 const hasPrice = product.selling_price > 0;
                 const outOfStock =
                   !product.is_available || product.stock_qty <= 0;
@@ -295,7 +288,6 @@ export default async function HomePage() {
                         src={resolveProductImage(product)}
                         fallbackSrc={resolveProductFallbackImage(product)}
                         alt={product.name}
-                        isCookies={isCookies}
                         fallbackLabel={product.variant || "Homemade specialty"}
                         variant="card"
                       />
@@ -404,12 +396,12 @@ export default async function HomePage() {
                 {
                   icon: BookOpen,
                   title: "Teman nugas & diskusi",
-                  text: "Brownies dan cookies yang gampang dibagi bareng teman satu kelompok.",
+                  text: "Fudge brownies yang gampang dibagi bareng teman satu kelompok.",
                 },
                 {
                   icon: Wallet,
                   title: "Harga transparan",
-                  text: "Harga satuan ditampilkan jelas. Cookies sedang dihitung, kabari lewat WhatsApp.",
+                  text: "Harga satuan ditampilkan jelas untuk setiap varian brownies.",
                 },
               ].map((item) => (
                 <div
@@ -471,19 +463,13 @@ export default async function HomePage() {
         {/* HIGHLIGHT PER CATEGORY */}
         <section className="bg-cream py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6">
               {[
                 {
                   title: "Brownies",
                   items: brownies,
                   icon: CakeSlice,
-                  note: "Varian choco chip, oreo, dan classic fudge.",
-                },
-                {
-                  title: "Cookies",
-                  items: cookies,
-                  icon: Cookie,
-                  note: "Harga satuan masih dalam perhitungan — sekitar belasan ribu rupiah.",
+                  note: "Varian classic fudge, choco chip, dan oreo.",
                 },
               ].map((group) => (
                 <div
@@ -594,8 +580,8 @@ export default async function HomePage() {
               Sudah Selesai Kelas? Saatnya Camilan Manis.
             </h2>
             <p className="mx-auto max-w-xl text-sm leading-relaxed text-cream/80">
-              Pesan brownies atau tanyakan harga cookies langsung ke admin
-              Nomibites. Bisa pickup di Tembalang atau diantar sekitar kampus.
+              Pesan fudge brownies favoritmu langsung ke admin Nomibites. Bisa
+              pickup di Tembalang atau diantar sekitar kampus.
             </p>
             <div className="flex flex-wrap justify-center gap-4 pt-2">
               <a href={waOrderUrl} target="_blank" rel="noopener noreferrer">

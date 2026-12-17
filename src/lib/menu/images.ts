@@ -11,8 +11,6 @@ export const PRODUCT_IMAGE_BY_SLUG: Record<string, string> = {
   "fudge-brownies-choco-chip": "/images/products/fudge-brownies-choco-chip.jpg",
   "fudge-brownies-oreo": "/images/products/fudge-brownies-oreo.jpg",
   "fudge-brownies-classic": "/images/products/fudge-brownies-classic.jpg",
-  "cookies-choco-chip": "/images/products/cookies-choco-chip.jpg",
-  "cookies-oreo-crunch": "/images/products/cookies-oreo-crunch.jpg",
 };
 
 export function resolveProductImage(

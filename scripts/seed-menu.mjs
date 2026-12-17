@@ -15,8 +15,7 @@ const categories = await sql`
   select id, slug from public.product_categories
 `;
 const brownies = categories.find((c) => c.slug === "brownies")?.id;
-const cookies = categories.find((c) => c.slug === "cookies")?.id;
-if (!brownies || !cookies) throw new Error("Brownies/Cookies categories missing");
+if (!brownies) throw new Error("Brownies category missing");
 
 const menu = [
   {
@@ -53,32 +52,6 @@ const menu = [
     selling_price: 33000,
     stock_qty: 6,
     min_stock: 3,
-    is_available: true,
-  },
-  {
-    // Reuse the old, vague "cookies" row.
-    slug: "cookies-choco-chip",
-    oldSlug: "cookies",
-    name: "Cookies Choco Chip",
-    variant: "Choco Chip",
-    category_id: cookies,
-    description:
-      "Cookies homemade dengan tepi crispy dan bagian tengah chewy, dipenuhi choco chip premium. Harga satuan masih dalam perhitungan.",
-    selling_price: 0,
-    stock_qty: 20,
-    min_stock: 5,
-    is_available: true,
-  },
-  {
-    slug: "cookies-oreo-crunch",
-    name: "Cookies Oreo Crunch",
-    variant: "Oreo",
-    category_id: cookies,
-    description:
-      "Cookies butter wangi dengan remahan Oreo renyah. Manis, gurih, dan cocok menemani waktu nugas. Harga segera diumumkan.",
-    selling_price: 0,
-    stock_qty: 15,
-    min_stock: 5,
     is_available: true,
   },
 ];

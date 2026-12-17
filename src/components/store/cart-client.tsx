@@ -19,7 +19,7 @@ export function CartClient() {
           Keranjang Belanja Masih Kosong
         </h2>
         <p className="mt-1 text-sm text-mutedbrown">
-          Yuk pilih Fudge Brownies atau Cookies favoritmu di katalog menu.
+          Yuk pilih Fudge Brownies favoritmu di katalog menu.
         </p>
         <div className="mt-6">
           <Link href="/catalog">
